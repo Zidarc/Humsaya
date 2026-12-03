@@ -210,7 +210,7 @@ export default function Home() {
           </aside>
         )}
       </main>
-      <div className="fixed bottom-0 inset-x-0 bg-gradient-to-t from-bg via-bg to-transparent pt-6 pb-4 px-4">
+      <div className={`fixed bottom-0 inset-x-0 bg-gradient-to-t from-bg via-bg to-transparent pt-6 pb-4 px-4 ${caseValue ? 'lg:end-auto lg:w-1/2' : ''}`}>
         <div className="max-w-[720px] mx-auto flex flex-col gap-2">
           {caseValue && (
             <a href={`/case/${caseValue.token}`} className="lg:hidden fade-up rounded-[var(--radius-md)] bg-primary text-white px-4 min-h-14 flex items-center justify-between t-lg font-bold">

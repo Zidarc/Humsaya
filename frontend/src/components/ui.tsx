@@ -6,7 +6,7 @@ import { formatDate, useLang, type Key } from '../i18n'
 export function TopBar({ back }: { back?: string }) {
   const { t, lang, setLang } = useLang()
   return (
-    <header className="flex items-center justify-between gap-2 px-4 lg:px-8 py-3 max-w-[1200px] mx-auto">
+    <header className="w-full flex items-center justify-between gap-2 px-4 lg:px-8 py-3 max-w-[1200px] mx-auto">
       <div className="flex items-center gap-2">
         {back && (
           <a href={back} className="min-h-11 min-w-11 grid place-items-center rounded-full hover:bg-sunk" aria-label={t('back')}>
