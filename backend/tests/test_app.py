@@ -257,3 +257,11 @@ def test_web_answer_is_marked_confirm(api, monkeypatch):
     monkeypatch.setattr(agent, "fact_check", lambda reply, ids: {"status": "verified", "issues": []})
     body = api.post("/api/ask", json={"messages": [{"role": "user", "text": "filer kaise banun"}]}).json()
     assert body["fact_check"]["status"] == "confirm" and body["web_sources"][0]["title"] == "fbr.gov.pk"
+
+
+def test_eval_questions_rank_expected_service_first():
+    import json
+    from pathlib import Path
+    cases = json.loads((Path(__file__).parents[1] / "eval" / "questions.json").read_text(encoding="utf-8"))
+    misses = [c["q"] for c in cases if c.get("service") and kb.search(c["q"])[0]["id"] != c["service"]]
+    assert not misses, misses
