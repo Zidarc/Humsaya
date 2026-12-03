@@ -54,7 +54,8 @@ export default function Home() {
       setPhase(ph => (ph === 'speaking' ? 'idle' : ph))
     } catch (e) {
       const code = e instanceof ApiError ? e.code : ''
-      setError({ key: code === 'offline' ? 'offline' : code === 'ai_not_configured' ? 'aiOff' : 'aiError', retry: p })
+      const key: Key = code === 'offline' ? 'offline' : code === 'ai_not_configured' ? 'aiOff' : code === 'rate_limited' ? 'rateLimited' : 'aiError'
+      setError({ key, retry: p })
       setPhase('idle')
     }
   }

@@ -38,6 +38,7 @@ const STRINGS = {
   offline: ['انٹرنیٹ نہیں مل رہا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔', 'No internet. Check your connection and try again.'],
   aiError: ['ابھی جواب نہیں مل سکا۔ دوبارہ کوشش کریں۔', "I couldn't get an answer just now. Please try again."],
   aiOff: ['سرور پر AI ابھی چالو نہیں۔', 'The AI is not switched on on the server yet.'],
+  rateLimited: ['ابھی بہت سوال ہو گئے۔ چند منٹ بعد دوبارہ پوچھیں۔', 'Too many questions just now. Please ask again in a few minutes.'],
   unsure: ['مجھے اس کا پکا علم نہیں۔ براہِ کرم دفتر سے تصدیق کر لیں۔', "I'm not sure about this. Please confirm at the office."],
   checklistReady: ['آپ کی فہرست تیار ہے', 'Your checklist is ready'],
   open: ['کھولیں', 'Open'],
