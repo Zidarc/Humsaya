@@ -214,7 +214,7 @@
       "name_en": "Passport (new or renewal, adult)",
       "name_ur": "پاسپورٹ (نیا یا تجدید، بالغ)",
       "agency": "DGI&P",
-      "aliases": ["passport", "pasport", "e-passport", "passport renewal", "passport banwana", "پاسپورٹ"],
+      "aliases": ["passport", "pasport", "e-passport", "passport renewal", "پاسپورٹ"],
       "summary_en": "Ordinary e-Passport for adults. Apply at any passport office in Pakistan, whatever the address on your CNIC.",
       "summary_ur": "بالغ افراد کا عام ای پاسپورٹ۔ پاکستان کے کسی بھی پاسپورٹ دفتر میں درخواست دے سکتے ہیں، شناختی کارڈ پر پتا کچھ بھی ہو۔",
       "documents": [
@@ -257,7 +257,7 @@
       "name_en": "Passport for a child (under 18)",
       "name_ur": "بچے کا پاسپورٹ (18 سال سے کم)",
       "agency": "DGI&P",
-      "aliases": ["child passport", "bachay ka passport", "minor passport", "بچے کا پاسپورٹ"],
+      "aliases": ["child passport", "bachay ka passport", "minor passport", "بچے کا پاسپورٹ", "bachay", "bachon", "bacha", "beta", "beti", "بچے", "بچہ"],
       "summary_en": "Children under 15 get a 5-year passport only. A parent or legal guardian must come with the child.",
       "summary_ur": "15 سال سے کم بچوں کو صرف 5 سال کا پاسپورٹ ملتا ہے۔ والدین یا قانونی سرپرست کا ساتھ آنا ضروری ہے۔",
       "documents": [

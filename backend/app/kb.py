@@ -48,8 +48,13 @@ def get_service(service_id: str) -> dict | None:
     return next((s for s in services() if s["id"] == service_id), None)
 
 
+# Filler words in English, Roman Urdu and Urdu that would otherwise tip the ranking.
+STOPWORDS = set("a an the for of or to in on is my i me what how do does much fee kya ka ki ke ko hai se mein main "
+                "ho aur ya karna kaise kitni chahiye saal year years wala سال کا کی کے ہے سے میں کو اور یا کیا کتنی".split())
+
+
 def _words(text: str) -> set[str]:
-    return set(re.findall(r"\w+", text.lower()))
+    return set(re.findall(r"\w+", text.lower())) - STOPWORDS
 
 
 def search(query: str, limit: int = 3) -> list[dict]:
@@ -58,9 +63,9 @@ def search(query: str, limit: int = 3) -> list[dict]:
     q_lower = query.lower()
     scored = []
     for s in services():
-        names = [s["name_en"], s["name_ur"], *s["aliases"]]
-        score = sum(len(q & _words(n)) for n in names)
-        score += sum(3 for a in s["aliases"] if a.lower() in q_lower)  # whole-phrase hits weigh more
+        vocab = set().union(*(_words(n) for n in [s["name_en"], s["name_ur"], *s["aliases"]]))
+        score = len(q & vocab)  # each query word counts once, however many aliases repeat it
+        score += sum(3 for a in s["aliases"] if " " in a and a.lower() in q_lower)  # multi-word phrase hits weigh more
         if s["id"] in q_lower:
             score += 5
         if score:
