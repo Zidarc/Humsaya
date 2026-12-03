@@ -101,7 +101,7 @@ def ask(body: AskIn):
         "id": secrets.token_hex(8), "at": now_iso(), "channel": "web", "lang": body.lang,
         "voice": bool(body.audio_base64), "question": pii.mask(messages[-1]["text"]), "reply": pii.mask(reply),
         "services": checked_ids, "tools": [t["tool"] for t in turn.trace], "fact_check": fact["status"],
-        "issues": fact["issues"], "case_token": turn.case["token"] if turn.case else None,
+        "issues": [pii.mask(i) for i in fact["issues"]], "case_token": turn.case["token"] if turn.case else None,
     })
     return {"reply": reply, "transcript": transcript, "trace": turn.trace, "case": turn.case, "fact_check": fact}
 

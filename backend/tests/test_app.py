@@ -59,6 +59,7 @@ def test_mask_hides_cnic_and_phone():
     out = pii.mask(text)
     assert "1234567" not in out and "7654321" not in out and "3520212345671" not in out
     assert out.count("[CNIC]") == 2 and out.count("[PHONE]") == 2
+    assert pii.mask("call 0300 123 4567 or 35202 1234567 1") == "call [PHONE] or [CNIC]"
 
 
 def test_mask_keeps_fees_and_dates():
