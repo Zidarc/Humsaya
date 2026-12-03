@@ -210,8 +210,8 @@ class Turn:
         if not valid:
             return {"error": "no valid service_ids"}
         self.case = new_case(valid, speed, variant, self.lang)
-        return {"ok": True, "papers": len(self.case["items"]),
-                "required_papers": sum(not i["optional"] for i in self.case["items"])}
+        required = sum(not i["optional"] for i in self.case["items"])
+        return {"ok": True, "required_papers": required, "only_if_it_applies": len(self.case["items"]) - required}
 
     def search_official_sites(self, question: str) -> dict:
         """Search official Pakistani government websites for a question lookup_service could not answer
