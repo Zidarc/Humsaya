@@ -1,0 +1,10 @@
+{
+  "name": "Humsaya · ہمسایہ",
+  "short_name": "Humsaya",
+  "description": "Ask in Urdu by voice: the papers, fee and office for your government task.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF7F0",
+  "theme_color": "#0F5C4D",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

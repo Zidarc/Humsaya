@@ -1,0 +1,130 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+
+export type Lang = 'ur' | 'en'
+
+// Fixed words and copy from DESIGN.md + docs/design/03-spec.md. Use exactly these.
+const STRINGS = {
+  speak: ['بولیں', 'Speak'],
+  listening: ['سن رہا ہوں…', 'Listening…'],
+  thinking: ['سوچ رہا ہوں…', 'Thinking…'],
+  speaking: ['بول رہا ہوں…', 'Speaking…'],
+  tapToStop: ['روکنے کے لیے دبائیں', 'Tap to stop'],
+  haveIt: ['موجود ہے', 'Have it'],
+  missing: ['نہیں ہے', 'Missing'],
+  notChecked: ['ابھی چیک نہیں ہوا', 'Not checked'],
+  unclear: ['تصویر صاف نہیں', 'Photo unclear'],
+  expired: ['میعاد ختم', 'Expired'],
+  wrongType: ['یہ وہ کاغذ نہیں', 'Wrong paper'],
+  checking: ['چیک کر رہا ہوں…', 'Checking…'],
+  checkPhoto: ['تصویر سے چیک کریں', 'Check with a photo'],
+  dontHave: ['یہ میرے پاس نہیں', "I don't have this"],
+  factChecked: ['معلومات کی جانچ ہو گئی', 'Fact-checked'],
+  factChecking: ['جانچ ہو رہی ہے…', 'Fact-checking…'],
+  lastChecked: ['آخری بار چیک کیا', 'Last checked'],
+  confirmOffice: ['دفتر سے تصدیق کر لیں', 'Please confirm at the office'],
+  tryAgain: ['دوبارہ کوشش کریں', 'Try again'],
+  free: ['مفت ہے۔ شناختی کارڈ نمبر نہیں چاہیے۔', 'Free. No CNIC number needed.'],
+  headline: ['سرکاری کام کے لیے کیا ساتھ لے کر جانا ہے؟ پوچھ لیں۔', 'What do you need to take to the office? Just ask.'],
+  hint: ['ایسے پوچھیں جیسے کسی ہمسائے سے پوچھتے ہیں', "Ask the way you'd ask a neighbour"],
+  pickTask: ['یا اپنا کام چنیں', 'Or pick your task'],
+  more: ['مزید', 'More'],
+  typeInstead: ['لکھ کر پوچھیں', 'Type instead'],
+  typePlaceholder: ['اپنا سوال لکھیں…', 'Type your question…'],
+  send: ['بھیجیں', 'Send'],
+  footer: ['ہم سرکاری ادارہ نہیں ہیں۔ معلومات سرکاری ویب سائٹس سے لی گئی ہیں۔', 'Humsaya is not a government service. Information comes from official websites, with links.'],
+  greeting: ['السلام علیکم۔ میں ہمسایہ ہوں۔ بتائیے، کس سرکاری کام میں مدد چاہیے؟', "Assalam-o-alaikum. I'm Humsaya. Which government task can I help with?"],
+  micAsk: ['مائیک کی اجازت دیں تاکہ میں آپ کی بات سن سکوں', 'Allow the mic so I can hear you'],
+  micDenied: ['مائیک بند ہے۔ اپنا کام نیچے سے چنیں یا لکھ کر پوچھیں۔', 'The mic is off. Pick your task below or type instead.'],
+  offline: ['انٹرنیٹ نہیں مل رہا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔', 'No internet. Check your connection and try again.'],
+  aiError: ['ابھی جواب نہیں مل سکا۔ دوبارہ کوشش کریں۔', "I couldn't get an answer just now. Please try again."],
+  aiOff: ['سرور پر AI ابھی چالو نہیں۔', 'The AI is not switched on on the server yet.'],
+  unsure: ['مجھے اس کا پکا علم نہیں۔ براہِ کرم دفتر سے تصدیق کر لیں۔', "I'm not sure about this. Please confirm at the office."],
+  checklistReady: ['آپ کی فہرست تیار ہے', 'Your checklist is ready'],
+  open: ['کھولیں', 'Open'],
+  yourChecklist: ['آپ کی فہرست', 'Your checklist'],
+  papers: ['کاغذ', 'papers'],
+  notCheckedYet: ['ابھی چیک نہیں ہوئے', 'not checked yet'],
+  ready: ['تیار', 'ready'],
+  toGetFirst: ['پہلے بنوانا ہے', 'to get first'],
+  allReady: ['سب کاغذ پورے ہیں۔ اب دفتر جا سکتے ہیں۔', 'All papers ready. You can go to the office.'],
+  howToGet: ['کیسے بنوائیں؟', 'How to get it?'],
+  optional: ['اگر لاگو ہو', 'If it applies'],
+  fee: ['فیس', 'Fee'],
+  payAtOffice: ['دفتر میں ادا کریں', 'Pay at the office'],
+  days: ['دن', 'days'],
+  normal: ['نارمل', 'normal'],
+  urgent: ['ارجنٹ', 'urgent'],
+  executive: ['ایگزیکٹو', 'executive'],
+  free0: ['مفت', 'Free'],
+  steps: ['کیا کرنا ہے', 'What to do'],
+  nearestOffice: ['قریبی دفتر', 'Nearest office'],
+  directions: ['راستہ دیکھیں', 'Directions'],
+  allowLocation: ['اپنا قریبی دفتر دیکھنے کے لیے لوکیشن کی اجازت دیں', 'Allow location to see your nearest office'],
+  useLocation: ['میری لوکیشن سے ڈھونڈیں', 'Use my location'],
+  pickCity: ['اپنا شہر چنیں', 'Pick your city'],
+  sources: ['ذرائع', 'Sources'],
+  listen: ['سن کر دیکھیں', 'Listen'],
+  sendWhatsApp: ['واٹس ایپ پر بھیجیں', 'Send on WhatsApp'],
+  copyLink: ['لنک کاپی کریں', 'Copy link'],
+  copied: ['لنک کاپی ہو گیا', 'Link copied'],
+  showAtCounter: ['یہ فہرست دفتر میں دکھا سکتے ہیں', 'You can show this list at the office'],
+  caseNotFound: ['یہ فہرست نہیں ملی۔', "We couldn't find this checklist."],
+  startAgain: ['نئے سرے سے شروع کریں', 'Start again'],
+  snapGuide: ['کاغذ کو سیدھا رکھیں، پورا کاغذ تصویر میں آئے', 'Hold the paper flat and fit all of it in the photo'],
+  sampleLike: ['نمونہ: ایسا دکھنا چاہیے', 'Sample: it should look like this'],
+  takePhoto: ['تصویر لیں', 'Take a photo'],
+  fromGallery: ['گیلری سے چنیں', 'Choose from gallery'],
+  photoPrivacy: ['تصویر محفوظ نہیں کی جاتی۔ ہم صرف قسم، تاریخ اور نام دیکھتے ہیں، اصلی ہونے کا فیصلہ دفتر کرے گا۔', "Your photo is not saved. We only check the type, date and name. Whether it's genuine is for the office to decide."],
+  resHave: ['یہ درست کاغذ لگتا ہے۔', 'This looks like the right paper.'],
+  resExpiredOk: ['میعاد ختم ہے، تجدید کے لیے یہی چاہیے۔', "It has expired; that's fine for renewal."],
+  resExpired: ['اس کی میعاد ختم ہو چکی ہے۔', 'This has expired.'],
+  resWrong: ['یہ مطلوبہ کاغذ نہیں لگتا۔', "This doesn't look like the paper we need."],
+  resUnclear: ['تصویر صاف نہیں۔ روشنی میں دوبارہ لیں۔', 'The photo is unclear. Take it again in good light.'],
+  name: ['نام', 'Name'],
+  retake: ['دوبارہ تصویر لیں', 'Retake'],
+  done: ['ٹھیک ہے', 'Done'],
+  close: ['بند کریں', 'Close'],
+  getFirst: ['یہ پہلے بنوانا ہوگا', 'You need to get this first'],
+  back: ['واپس', 'Back'],
+  language: ['English', 'اردو'],
+  officialSites: ['سرکاری ویب سائٹس', 'Official websites'],
+  officialSitesLead: ['یہ پاکستان کی وفاقی، صوبائی اور ریگولیٹری سرکاری ویب سائٹس ہیں جن سے معلومات لی جاتی ہیں۔', 'The federal, provincial and regulatory government websites of Pakistan that answers come from.'],
+  search: ['تلاش کریں', 'Search'],
+  directoryCredit: ['یہ فہرست AskPakistan (pakistangov.online) کی ڈائریکٹری سے لی گئی ہے۔', "List adapted from AskPakistan's directory (pakistangov.online)."],
+  unverifiedService: ['اس کام کی معلومات ابھی پوری طرح چیک نہیں ہوئیں', 'This task is not fully checked yet'],
+  feeVaries: ['فیس دفتر سے پوچھیں', 'Ask the office for the fee'],
+} as const
+
+export type Key = keyof typeof STRINGS
+
+const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'ur', setLang: () => {} })
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('lang') === 'en' ? 'en' : 'ur'))
+  useEffect(() => {
+    localStorage.setItem('lang', lang)
+    document.documentElement.lang = lang
+    document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr'
+  }, [lang])
+  return <LangContext.Provider value={{ lang, setLang }}>{children}</LangContext.Provider>
+}
+
+export function useLang() {
+  const { lang, setLang } = useContext(LangContext)
+  const t = (key: Key) => STRINGS[key][lang === 'ur' ? 0 : 1]
+  // Pick the right field of a bilingual record, e.g. pick(item, 'name') -> item.name_ur
+  const pick = <T extends Record<string, unknown>>(obj: T, field: string) =>
+    String(obj[`${field}_${lang}`] ?? obj[`${field}_en`] ?? '')
+  return { lang, setLang, t, pick }
+}
+
+export const formatRs = (n: number) => `Rs ${n.toLocaleString('en-US')}`
+
+export function formatDate(iso: string | null, lang: Lang) {
+  if (!iso) return ''
+  const d = new Date(iso + 'T00:00:00')
+  const months = lang === 'ur'
+    ? ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر']
+    : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`
+}
