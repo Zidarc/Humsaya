@@ -17,9 +17,23 @@ def _kb() -> dict:
     return json.loads((DATA / "services.json").read_text(encoding="utf-8"))
 
 
+GOV_SUFFIXES = (".gov.pk", ".gop.pk", ".gos.pk", ".gkp.pk", ".gob.pk", ".gok.pk")
+
+
 @lru_cache
 def source_directory() -> dict:
     return json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
+
+
+@lru_cache
+def _directory_domains() -> frozenset[str]:
+    return frozenset(s["domain"].removeprefix("www.") for s in source_directory()["sites"])
+
+
+def is_official_domain(domain: str) -> bool:
+    """Government domain suffixes, or a site in the official directory (some use .org.pk / .com.pk)."""
+    d = (domain or "").lower().removeprefix("www.")
+    return d.endswith(GOV_SUFFIXES) or d in _directory_domains()
 
 
 def services() -> list[dict]:

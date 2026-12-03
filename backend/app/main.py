@@ -76,7 +76,7 @@ def ask(body: AskIn):
         heard = _ai_call(agent.transcribe, audio, body.audio_mime)
         if not heard.clear or not heard.text.strip():
             return {"reply": DIDNT_CATCH[body.lang], "transcript": "", "trace": [], "case": None,
-                    "fact_check": {"status": "none", "issues": []}}
+                    "fact_check": {"status": "none", "issues": []}, "web_sources": []}
         transcript = heard.text.strip()
         messages.append({"role": "user", "text": transcript})
     while messages and messages[0]["role"] == "agent":  # the model expects the user to speak first
@@ -92,6 +92,8 @@ def ask(body: AskIn):
     except Exception:  # a failed check must never show as "verified"
         log.exception("fact-check failed")
         fact = {"status": "confirm", "issues": ["Fact-check could not run"]}
+    if turn.web_sources and fact["status"] == "none":
+        fact = {"status": "confirm", "issues": ["Answer from official websites, not hand-checked"]}
     if turn.case:
         turn.case["fact_check"] = fact
         turn.case["created_at"] = now_iso()
@@ -103,7 +105,8 @@ def ask(body: AskIn):
         "services": checked_ids, "tools": [t["tool"] for t in turn.trace], "fact_check": fact["status"],
         "issues": [pii.mask(i) for i in fact["issues"]], "case_token": turn.case["token"] if turn.case else None,
     })
-    return {"reply": reply, "transcript": transcript, "trace": turn.trace, "case": turn.case, "fact_check": fact}
+    return {"reply": reply, "transcript": transcript, "trace": turn.trace, "case": turn.case, "fact_check": fact,
+            "web_sources": turn.web_sources}
 
 
 # ---------- Case ("My case" page) ----------

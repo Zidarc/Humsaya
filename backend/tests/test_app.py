@@ -198,3 +198,42 @@ def test_admin_needs_password(api, monkeypatch):
 def test_sources_and_services(api):
     assert len(api.get("/api/sources").json()["sites"]) == 195
     assert {s["id"] for s in api.get("/api/services").json()} >= {"cnic_renewal", "b_form"}
+
+
+# ---------- official-sites search (AskPakistan baseline) ----------
+
+def test_is_official_domain():
+    assert kb.is_official_domain("www.fbr.gov.pk")
+    assert kb.is_official_domain("punjabpolice.gov.pk")
+    assert kb.is_official_domain("iesco.com.pk")  # in the directory despite .com.pk
+    assert not kb.is_official_domain("propakistani.pk")
+    assert not kb.is_official_domain("")
+
+
+def _grounded(text, domains):
+    chunks = [SimpleNamespace(web=SimpleNamespace(domain=d, title=d, uri=f"https://redirect/{d}")) for d in domains]
+    meta = SimpleNamespace(grounding_chunks=chunks)
+    return SimpleNamespace(text=text, candidates=[SimpleNamespace(grounding_metadata=meta)])
+
+
+def test_search_keeps_only_official_sources(monkeypatch):
+    resp = _grounded("File your return on IRIS.", ["fbr.gov.pk", "propakistani.pk", "fbr.gov.pk"])
+    monkeypatch.setattr(agent, "client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=lambda **_: resp)))
+    out = agent.search_official("how to become a filer")
+    assert out["found"] and [s["title"] for s in out["sources"]] == ["fbr.gov.pk"]
+
+
+def test_search_without_official_sources_is_not_found(monkeypatch):
+    resp = _grounded("Some blog says...", ["someblog.com"])
+    monkeypatch.setattr(agent, "client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=lambda **_: resp)))
+    assert agent.search_official("x") == {"found": False}
+
+
+def test_web_answer_is_marked_confirm(api, monkeypatch):
+    def run(self, messages):
+        self.web_sources.append({"title": "fbr.gov.pk", "url": "https://fbr.gov.pk"})
+        return "Official websites say: file on IRIS."
+    monkeypatch.setattr(agent.Turn, "run", run)
+    monkeypatch.setattr(agent, "fact_check", lambda reply, ids: {"status": "none", "issues": []})
+    body = api.post("/api/ask", json={"messages": [{"role": "user", "text": "filer kaise banun"}]}).json()
+    assert body["fact_check"]["status"] == "confirm" and body["web_sources"][0]["title"] == "fbr.gov.pk"

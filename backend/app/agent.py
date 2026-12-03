@@ -60,8 +60,9 @@ Rules:
 - Reply in {language}. {script_rule} Always use "aap", never "tum".
 - Your reply is spoken aloud: 1 to 3 short sentences, one instruction at a time, no lists, no markdown, no links.
 - Facts (documents, fees, days, steps, offices) may ONLY come from your tools. Never use your own memory for them.
-  Before answering about any task, call lookup_service. If it returns nothing, say the task is not in your list yet,
-  name the tasks you can help with, and suggest confirming at the office.
+  Before answering about any task, call lookup_service. If it returns nothing, call search_official_sites with the
+  question. If that finds an answer, give it briefly and say it comes from official websites and should be confirmed
+  at the office. If neither finds it, say you don't know, and name the tasks you can help with.
 - Ask at most one short question at a time, only when the answer changes the papers or the fee
   (for example: normal or urgent; adult or child). If the user already said it, don't ask.
 - When you know the task and the speed, call calc_fee, then make_checklist with every task the user mentioned.
@@ -82,7 +83,32 @@ TOOL_LABELS = {  # what the UI shows on the tool card
     "calc_fee": ("Working out the fee", "فیس کا حساب لگا رہا ہوں"),
     "find_nearest_office": ("Finding the nearest office", "قریبی دفتر ڈھونڈ رہا ہوں"),
     "make_checklist": ("Making your checklist", "آپ کی فہرست بنا رہا ہوں"),
+    "search_official_sites": ("Searching official government websites", "سرکاری ویب سائٹس پر تلاش کر رہا ہوں"),
 }
+
+OFFICIAL_SEARCH_PROMPT = """Answer the question about a Pakistani government service using ONLY official government
+websites (domains like .gov.pk, .gop.pk, .gos.pk, .gkp.pk, .gob.pk, .gok.pk, e.g. nadra.gov.pk, fbr.gov.pk).
+Add site:gov.pk to your searches. Ignore news, blogs and forums. If official sites don't answer it, reply exactly: NOT_FOUND.
+Keep it under 80 words: what to do, which papers, which fee, which office, only as the official pages state."""
+
+
+def search_official(question: str) -> dict:
+    """Google Search grounding, then keep the answer only if official government pages back it."""
+    config = types.GenerateContentConfig(system_instruction=OFFICIAL_SEARCH_PROMPT,
+                                         tools=[types.Tool(google_search=types.GoogleSearch())])
+    r = client().models.generate_content(model=MODEL, contents=question, config=config)
+    meta = r.candidates[0].grounding_metadata if r.candidates else None
+    sources, seen = [], set()
+    for chunk in (meta.grounding_chunks or []) if meta else []:
+        web = chunk.web
+        domain = (web.domain or web.title or "") if web else ""
+        if web and web.uri and kb.is_official_domain(domain) and domain not in seen:
+            seen.add(domain)
+            sources.append({"title": domain, "url": web.uri})
+    answer = (r.text or "").strip()
+    if not sources or not answer or "NOT_FOUND" in answer:
+        return {"found": False}
+    return {"found": True, "answer": answer, "sources": sources, "verified": False}
 
 
 def new_case(service_ids: list[str], speed: str, variant: str, lang: str) -> dict:
@@ -115,6 +141,7 @@ class Turn:
         self.trace: list[dict] = []
         self.looked_up: list[str] = []
         self.case: dict | None = None
+        self.web_sources: list[dict] = []
 
     def _log(self, tool: str, args: dict, ok: bool, label_arg: str = "") -> None:
         en, ur = TOOL_LABELS[tool]
@@ -181,6 +208,18 @@ class Turn:
         return {"ok": True, "papers": len(self.case["items"]),
                 "required_papers": sum(not i["optional"] for i in self.case["items"])}
 
+    def search_official_sites(self, question: str) -> dict:
+        """Search official Pakistani government websites for a question lookup_service could not answer
+        (e.g. FBR tax filing, driving licence, utility bills, jobs). Answers are not hand-checked.
+
+        Args:
+            question: The user's full question in English.
+        """
+        result = search_official(question)
+        self.web_sources += [s for s in result.get("sources", []) if s not in self.web_sources]
+        self._log("search_official_sites", {"question": question}, result["found"])
+        return result
+
     def run(self, messages: list[dict]) -> str:
         language, script_rule = LANG[self.lang]
         contents = [types.Content(role="model" if m["role"] == "agent" else "user",
@@ -188,7 +227,8 @@ class Turn:
                     for m in messages[-MAX_HISTORY:] if m.get("text")]
         config = types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT.format(language=language, script_rule=script_rule),
-            tools=[self.lookup_service, self.calc_fee, self.find_nearest_office, self.make_checklist],
+            tools=[self.lookup_service, self.calc_fee, self.find_nearest_office, self.make_checklist,
+                   self.search_official_sites],
             automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=8),
         )
         response = client().models.generate_content(model=MODEL, contents=contents, config=config)
