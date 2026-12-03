@@ -168,9 +168,7 @@ def office(service_id: str, lat: float | None = None, lng: float | None = None, 
 
 @app.get("/api/services")
 def list_services():
-    return [{"id": s["id"], "name_en": s["name_en"], "name_ur": s["name_ur"], "agency": s["agency"],
-             "verified": s["verified"], "last_verified": s["last_verified"], "sources": s["sources"]}
-            for s in kb.services()]
+    return [kb.service_brief(s) for s in kb.services()]
 
 
 @app.get("/api/sources")
