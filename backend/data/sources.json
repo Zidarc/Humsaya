@@ -1,0 +1,1567 @@
+{
+ "source": "https://pakistangov.online/directory",
+ "retrieved": "2026-12-04",
+ "note": "Official websites listed in AskPakistan's public directory. Used as the allow-list of official domains.",
+ "sites": [
+  {
+   "name": "Election Commission of Pakistan",
+   "domain": "ecp.gov.pk",
+   "url": "https://ecp.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 139
+  },
+  {
+   "name": "Ministry of Religious Affairs & Interfaith Harmony (Hajj)",
+   "domain": "mora.gov.pk",
+   "url": "https://mora.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 112
+  },
+  {
+   "name": "Pakistan Citizen's Portal (PMDU)",
+   "domain": "citizenportal.gov.pk",
+   "url": "https://citizenportal.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 6
+  },
+  {
+   "name": "Pakistan National Portal (Government of Pakistan)",
+   "domain": "pakistan.gov.pk",
+   "url": "https://pakistan.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 72
+  },
+  {
+   "name": "Accountant General Pakistan Revenues",
+   "domain": "agpr.gov.pk",
+   "url": "https://agpr.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 40
+  },
+  {
+   "name": "Cabinet Division",
+   "domain": "cabinet.gov.pk",
+   "url": "https://cabinet.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 41
+  },
+  {
+   "name": "Establishment Division",
+   "domain": "establishment.gov.pk",
+   "url": "https://establishment.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 55
+  },
+  {
+   "name": "Ministry of Finance",
+   "domain": "finance.gov.pk",
+   "url": "https://finance.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 103
+  },
+  {
+   "name": "National Assembly of Pakistan",
+   "domain": "na.gov.pk",
+   "url": "https://na.gov.pk/en/index.php",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 88
+  },
+  {
+   "name": "Prime Minister's Office",
+   "domain": "pmo.gov.pk",
+   "url": "https://pmo.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 78
+  },
+  {
+   "name": "Auditor-General of Pakistan",
+   "domain": "agp.gov.pk",
+   "url": "https://agp.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 16
+  },
+  {
+   "name": "Controller General of Accounts",
+   "domain": "cga.gov.pk",
+   "url": "https://cga.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 22
+  },
+  {
+   "name": "Economic Affairs Division",
+   "domain": "ead.gov.pk",
+   "url": "https://ead.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 29
+  },
+  {
+   "name": "Ministry of Climate Change & Environmental Coordination",
+   "domain": "mocc.gov.pk",
+   "url": "https://mocc.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 14
+  },
+  {
+   "name": "Ministry of Defence",
+   "domain": "mod.gov.pk",
+   "url": "https://mod.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 24
+  },
+  {
+   "name": "Ministry of Defence Production",
+   "domain": "modp.gov.pk",
+   "url": "https://modp.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 21
+  },
+  {
+   "name": "Ministry of Housing & Works",
+   "domain": "mohw.gov.pk",
+   "url": "https://mohw.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 17
+  },
+  {
+   "name": "Ministry of Information & Broadcasting",
+   "domain": "moib.gov.pk",
+   "url": "https://moib.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "Ministry of IT & Telecommunication",
+   "domain": "moitt.gov.pk",
+   "url": "https://moitt.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 15
+  },
+  {
+   "name": "Ministry of Maritime Affairs",
+   "domain": "moma.gov.pk",
+   "url": "https://moma.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 24
+  },
+  {
+   "name": "Ministry of National Food Security & Research",
+   "domain": "mnfsr.gov.pk",
+   "url": "https://mnfsr.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 26
+  },
+  {
+   "name": "Ministry of Privatisation",
+   "domain": "privatisation.gov.pk",
+   "url": "https://privatisation.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 22
+  },
+  {
+   "name": "Ministry of Water Resources",
+   "domain": "mowr.gov.pk",
+   "url": "https://mowr.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 29
+  },
+  {
+   "name": "National Information Technology Board",
+   "domain": "nitb.gov.pk",
+   "url": "https://nitb.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "President of Pakistan (Aiwan-e-Sadr)",
+   "domain": "president.gov.pk",
+   "url": "https://president.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 30
+  },
+  {
+   "name": "Press Information Department",
+   "domain": "pid.gov.pk",
+   "url": "https://pid.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "Radio Pakistan",
+   "domain": "radio.gov.pk",
+   "url": "https://radio.gov.pk/",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 27
+  },
+  {
+   "name": "Senate of Pakistan",
+   "domain": "senate.gov.pk",
+   "url": "https://senate.gov.pk/en/index.php?id=-1&cattitle=Home",
+   "category": "Federal government",
+   "category_id": "federal-core",
+   "pages_indexed_by_askpakistan": 29
+  },
+  {
+   "name": "Directorate General of Immigration & Passports",
+   "domain": "dgip.gov.pk",
+   "url": "https://dgip.gov.pk/home/",
+   "category": "Identity, passports & travel",
+   "category_id": "identity-travel",
+   "pages_indexed_by_askpakistan": 79
+  },
+  {
+   "name": "National Database & Registration Authority (NADRA)",
+   "domain": "nadra.gov.pk",
+   "url": "https://www.nadra.gov.pk/",
+   "category": "Identity, passports & travel",
+   "category_id": "identity-travel",
+   "pages_indexed_by_askpakistan": 133
+  },
+  {
+   "name": "Central Directorate of National Savings",
+   "domain": "savings.gov.pk",
+   "url": "https://savings.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 106
+  },
+  {
+   "name": "Federal Board of Revenue",
+   "domain": "fbr.gov.pk",
+   "url": "https://fbr.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 195
+  },
+  {
+   "name": "Pakistan Single Window",
+   "domain": "psw.gov.pk",
+   "url": "https://psw.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 80
+  },
+  {
+   "name": "Small & Medium Enterprises Development Authority",
+   "domain": "smeda.org",
+   "url": "https://smeda.org/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 48
+  },
+  {
+   "name": "WeBOC (Web-Based One Customs), Pakistan Customs",
+   "domain": "weboc.gov.pk",
+   "url": "https://weboc.gov.pk/Login.aspx",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 4
+  },
+  {
+   "name": "Board of Investment",
+   "domain": "invest.gov.pk",
+   "url": "https://invest.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 49
+  },
+  {
+   "name": "Ministry of Industries & Production",
+   "domain": "moip.gov.pk",
+   "url": "https://moip.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 18
+  },
+  {
+   "name": "Pakistan Trade Portal",
+   "domain": "pakistantradeportal.gov.pk",
+   "url": "https://pakistantradeportal.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 20
+  },
+  {
+   "name": "Trade Development Authority of Pakistan",
+   "domain": "tdap.gov.pk",
+   "url": "https://tdap.gov.pk/",
+   "category": "Tax & business",
+   "category_id": "tax-business",
+   "pages_indexed_by_askpakistan": 35
+  },
+  {
+   "name": "Benazir Income Support Programme",
+   "domain": "bisp.gov.pk",
+   "url": "https://bisp.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 203
+  },
+  {
+   "name": "BISP 8171 Eligibility Check Portal",
+   "domain": "8171.bisp.gov.pk",
+   "url": "https://8171.bisp.gov.pk/TrackingMain.aspx?AspxAutoDetectCookieSupport=1",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 4
+  },
+  {
+   "name": "Employees' Old-Age Benefits Institution",
+   "domain": "eobi.gov.pk",
+   "url": "http://eobi.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 91
+  },
+  {
+   "name": "Pakistan Bait-ul-Mal",
+   "domain": "pbm.gov.pk",
+   "url": "https://pbm.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 15
+  },
+  {
+   "name": "Punjab Social Protection Authority",
+   "domain": "pspa.punjab.gov.pk",
+   "url": "https://pspa.punjab.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 177
+  },
+  {
+   "name": "Poverty Alleviation & Social Safety Division",
+   "domain": "pass.gov.pk",
+   "url": "https://pass.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 69
+  },
+  {
+   "name": "Punjab Employees Social Security Institution",
+   "domain": "pessi.punjab.gov.pk",
+   "url": "https://pessi.punjab.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 70
+  },
+  {
+   "name": "Sindh Employees' Social Security Institution",
+   "domain": "sessi.gov.pk",
+   "url": "https://sessi.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 7
+  },
+  {
+   "name": "Sindh Social Protection Authority",
+   "domain": "sspa.gos.pk",
+   "url": "https://sspa.gos.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 44
+  },
+  {
+   "name": "Workers Welfare Fund",
+   "domain": "wwf.gov.pk",
+   "url": "https://wwf.gov.pk/",
+   "category": "Social protection",
+   "category_id": "social-protection",
+   "pages_indexed_by_askpakistan": 52
+  },
+  {
+   "name": "Balochistan Public Service Commission",
+   "domain": "bpsc.gob.pk",
+   "url": "https://bpsc.gob.pk/BPSC/home",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 14
+  },
+  {
+   "name": "Federal Board of Intermediate & Secondary Education",
+   "domain": "fbise.edu.pk",
+   "url": "https://fbise.edu.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 146
+  },
+  {
+   "name": "Federal Public Service Commission",
+   "domain": "fpsc.gov.pk",
+   "url": "https://fpsc.gov.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 101
+  },
+  {
+   "name": "Higher Education Commission",
+   "domain": "www.hec.gov.pk",
+   "url": "https://www.hec.gov.pk/english/Pages/default.aspx",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 293
+  },
+  {
+   "name": "Khyber Pakhtunkhwa Public Service Commission",
+   "domain": "www.kppsc.gov.pk",
+   "url": "https://www.kppsc.gov.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 228
+  },
+  {
+   "name": "Punjab Public Service Commission",
+   "domain": "ppsc.gop.pk",
+   "url": "https://ppsc.gop.pk/default.aspx",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 188
+  },
+  {
+   "name": "Sindh Public Service Commission",
+   "domain": "spsc.gos.pk",
+   "url": "https://spsc.gos.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 205
+  },
+  {
+   "name": "Allama Iqbal Open University",
+   "domain": "aiou.edu.pk",
+   "url": "https://aiou.edu.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 56
+  },
+  {
+   "name": "Balochistan Government Jobs Portal",
+   "domain": "jobs.balochistan.gov.pk",
+   "url": "https://jobs.balochistan.gov.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 1
+  },
+  {
+   "name": "Ministry of Federal Education & Professional Training",
+   "domain": "mofept.gov.pk",
+   "url": "https://mofept.gov.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 64
+  },
+  {
+   "name": "National Vocational & Technical Training Commission",
+   "domain": "navttc.gov.pk",
+   "url": "https://navttc.gov.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 89
+  },
+  {
+   "name": "Punjab Technical Education & Vocational Training Authority",
+   "domain": "tevta.gop.pk",
+   "url": "https://tevta.gop.pk/",
+   "category": "Jobs & education",
+   "category_id": "jobs-education",
+   "pages_indexed_by_askpakistan": 56
+  },
+  {
+   "name": "Drug Regulatory Authority of Pakistan",
+   "domain": "www.dra.gov.pk",
+   "url": "https://www.dra.gov.pk/",
+   "category": "Health",
+   "category_id": "health",
+   "pages_indexed_by_askpakistan": 62
+  },
+  {
+   "name": "Federal Directorate of Immunization (EPI)",
+   "domain": "www.epi.gov.pk",
+   "url": "https://www.epi.gov.pk:443/",
+   "category": "Health",
+   "category_id": "health",
+   "pages_indexed_by_askpakistan": 91
+  },
+  {
+   "name": "Ministry of National Health Services, Regulations & Coordination",
+   "domain": "nhsrc.gov.pk",
+   "url": "https://nhsrc.gov.pk/",
+   "category": "Health",
+   "category_id": "health",
+   "pages_indexed_by_askpakistan": 41
+  },
+  {
+   "name": "National Institute of Health",
+   "domain": "nih.org.pk",
+   "url": "https://nih.org.pk/",
+   "category": "Health",
+   "category_id": "health",
+   "pages_indexed_by_askpakistan": 77
+  },
+  {
+   "name": "Pakistan Medical & Dental Council",
+   "domain": "pmdc.pk",
+   "url": "https://pmdc.pk/",
+   "category": "Health",
+   "category_id": "health",
+   "pages_indexed_by_askpakistan": 78
+  },
+  {
+   "name": "Faisalabad Electric Supply Company",
+   "domain": "fesco.com.pk",
+   "url": "https://fesco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 147
+  },
+  {
+   "name": "Gujranwala Electric Power Company",
+   "domain": "gepco.com.pk",
+   "url": "https://gepco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 158
+  },
+  {
+   "name": "Hyderabad Electric Supply Company",
+   "domain": "hesco.gov.pk",
+   "url": "https://hesco.gov.pk/index2.asp",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 135
+  },
+  {
+   "name": "Islamabad Electric Supply Company",
+   "domain": "iesco.com.pk",
+   "url": "https://iesco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 231
+  },
+  {
+   "name": "Multan Electric Power Company",
+   "domain": "mepco.com.pk",
+   "url": "https://mepco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 118
+  },
+  {
+   "name": "Pakistan Railways",
+   "domain": "pakrail.gov.pk",
+   "url": "https://pakrail.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 200
+  },
+  {
+   "name": "Peshawar Electric Supply Company",
+   "domain": "pesco.com.pk",
+   "url": "https://pesco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 269
+  },
+  {
+   "name": "PITC Electricity Bill Portal (Power Information Technology Company)",
+   "domain": "bill.pitc.com.pk",
+   "url": "https://bill.pitc.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 24
+  },
+  {
+   "name": "Quetta Electric Supply Company",
+   "domain": "qesco.com.pk",
+   "url": "https://qesco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 66
+  },
+  {
+   "name": "Sui Northern Gas Pipelines Ltd",
+   "domain": "sngpl.com.pk",
+   "url": "https://sngpl.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 268
+  },
+  {
+   "name": "Sui Southern Gas Company Ltd",
+   "domain": "www.ssgc.com.pk",
+   "url": "https://www.ssgc.com.pk/web/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 301
+  },
+  {
+   "name": "Sukkur Electric Power Company",
+   "domain": "sepco.com.pk",
+   "url": "https://sepco.com.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 22
+  },
+  {
+   "name": "Karachi Water & Sewerage Corporation",
+   "domain": "kwsc.gos.pk",
+   "url": "https://kwsc.gos.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 14
+  },
+  {
+   "name": "Pakistan Post",
+   "domain": "pakpost.gov.pk",
+   "url": "https://pakpost.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 76
+  },
+  {
+   "name": "Tribal Areas Electricity Supply Company",
+   "domain": "tesco.gov.pk",
+   "url": "https://tesco.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 24
+  },
+  {
+   "name": "WASA Lahore",
+   "domain": "wasa.punjab.gov.pk",
+   "url": "https://wasa.punjab.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 57
+  },
+  {
+   "name": "Central Power Purchasing Agency",
+   "domain": "cppa.gov.pk",
+   "url": "https://cppa.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 21
+  },
+  {
+   "name": "Ministry of Energy (Petroleum Division)",
+   "domain": "petroleum.gov.pk",
+   "url": "https://petroleum.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 16
+  },
+  {
+   "name": "Ministry of Energy (Power Division)",
+   "domain": "power.gov.pk",
+   "url": "https://power.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 15
+  },
+  {
+   "name": "National Energy Efficiency & Conservation Authority",
+   "domain": "neeca.gov.pk",
+   "url": "https://neeca.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "Water & Power Development Authority",
+   "domain": "wapda.gov.pk",
+   "url": "https://wapda.gov.pk/",
+   "category": "Utilities",
+   "category_id": "utilities",
+   "pages_indexed_by_askpakistan": 27
+  },
+  {
+   "name": "Balochistan Code",
+   "domain": "balochistancode.gob.pk",
+   "url": "https://balochistancode.gob.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 65
+  },
+  {
+   "name": "Pakistan Code (Federal Laws Database)",
+   "domain": "pakistancode.gov.pk",
+   "url": "https://pakistancode.gov.pk/english/index.php",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 73
+  },
+  {
+   "name": "Punjab Laws Online (Punjab Code)",
+   "domain": "punjablaws.gov.pk",
+   "url": "https://punjablaws.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 226
+  },
+  {
+   "name": "Sindh Laws (Sindh Code)",
+   "domain": "sindhlaws.gov.pk",
+   "url": "https://sindhlaws.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 71
+  },
+  {
+   "name": "Balochistan High Court",
+   "domain": "bhc.gov.pk",
+   "url": "https://bhc.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 70
+  },
+  {
+   "name": "Federal Tax Ombudsman",
+   "domain": "fto.gov.pk",
+   "url": "https://fto.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 38
+  },
+  {
+   "name": "Ministry of Law & Justice",
+   "domain": "molaw.gov.pk",
+   "url": "https://molaw.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 89
+  },
+  {
+   "name": "Peshawar High Court",
+   "domain": "peshawarhighcourt.gov.pk",
+   "url": "https://peshawarhighcourt.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 53
+  },
+  {
+   "name": "Sindh High Court",
+   "domain": "sindhhighcourt.gov.pk",
+   "url": "https://sindhhighcourt.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 76
+  },
+  {
+   "name": "Wafaqi Mohtasib (Federal Ombudsman)",
+   "domain": "mohtasib.gov.pk",
+   "url": "https://mohtasib.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 20
+  },
+  {
+   "name": "Federal Shariat Court",
+   "domain": "www.federalshariatcourt.gov.pk",
+   "url": "https://www.federalshariatcourt.gov.pk/en/home/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 29
+  },
+  {
+   "name": "Law & Justice Commission of Pakistan",
+   "domain": "ljcp.gov.pk",
+   "url": "https://ljcp.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 23
+  },
+  {
+   "name": "Ministry of Human Rights",
+   "domain": "mohr.gov.pk",
+   "url": "https://mohr.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 16
+  },
+  {
+   "name": "National Accountability Bureau",
+   "domain": "nab.gov.pk",
+   "url": "https://nab.gov.pk/",
+   "category": "Law & justice",
+   "category_id": "law-justice",
+   "pages_indexed_by_askpakistan": 27
+  },
+  {
+   "name": "Driving License Sindh (Sindh Police)",
+   "domain": "dls.sindhpolice.gov.pk",
+   "url": "https://dls.sindhpolice.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 11
+  },
+  {
+   "name": "Federal Investigation Agency",
+   "domain": "fia.gov.pk",
+   "url": "https://fia.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 64
+  },
+  {
+   "name": "Khyber Pakhtunkhwa Police",
+   "domain": "www.kppolice.gov.pk",
+   "url": "https://www.kppolice.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 59
+  },
+  {
+   "name": "Punjab Police",
+   "domain": "punjabpolice.gov.pk",
+   "url": "https://punjabpolice.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 181
+  },
+  {
+   "name": "Sindh Police",
+   "domain": "sindhpolice.gov.pk",
+   "url": "https://sindhpolice.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 147
+  },
+  {
+   "name": "Balochistan Police",
+   "domain": "balochistanpolice.gov.pk",
+   "url": "https://balochistanpolice.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 47
+  },
+  {
+   "name": "Karachi Police",
+   "domain": "karachipolice.gov.pk",
+   "url": "https://karachipolice.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 34
+  },
+  {
+   "name": "National Disaster Management Authority",
+   "domain": "ndma.gov.pk",
+   "url": "https://ndma.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 62
+  },
+  {
+   "name": "National Highways & Motorway Police",
+   "domain": "nhmp.gov.pk",
+   "url": "https://nhmp.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 25
+  },
+  {
+   "name": "Pakistan Meteorological Department",
+   "domain": "pmd.gov.pk",
+   "url": "https://pmd.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 15
+  },
+  {
+   "name": "Provincial Disaster Management Authority, Punjab",
+   "domain": "pdma.gop.pk",
+   "url": "https://pdma.gop.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 55
+  },
+  {
+   "name": "Punjab Emergency Service (Rescue 1122)",
+   "domain": "www.rescue.gov.pk",
+   "url": "https://www.rescue.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 29
+  },
+  {
+   "name": "Punjab Safe Cities Authority",
+   "domain": "psca.gop.pk",
+   "url": "https://psca.gop.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 90
+  },
+  {
+   "name": "Rescue 1122 Khyber Pakhtunkhwa",
+   "domain": "rescuekp.gov.pk",
+   "url": "https://rescuekp.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 8
+  },
+  {
+   "name": "Anti Narcotics Force",
+   "domain": "anf.gov.pk",
+   "url": "https://anf.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 28
+  },
+  {
+   "name": "National Counter Terrorism Authority",
+   "domain": "www.nacta.gov.pk",
+   "url": "https://www.nacta.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 26
+  },
+  {
+   "name": "Provincial Disaster Management Authority, Balochistan",
+   "domain": "www.pdma.gob.pk",
+   "url": "https://www.pdma.gob.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 30
+  },
+  {
+   "name": "Provincial Disaster Management Authority, Khyber Pakhtunkhwa",
+   "domain": "pdma.gov.pk",
+   "url": "https://pdma.gov.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 16
+  },
+  {
+   "name": "Provincial Disaster Management Authority, Sindh",
+   "domain": "pdma.gos.pk",
+   "url": "https://pdma.gos.pk/",
+   "category": "Police & safety",
+   "category_id": "police-safety",
+   "pages_indexed_by_askpakistan": 14
+  },
+  {
+   "name": "PTA Device Identification, Registration & Blocking System (DIRBS)",
+   "domain": "dirbs.pta.gov.pk",
+   "url": "https://dirbs.pta.gov.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 10
+  },
+  {
+   "name": "National Electric Power Regulatory Authority",
+   "domain": "nepra.org.pk",
+   "url": "https://nepra.org.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 63
+  },
+  {
+   "name": "Oil & Gas Regulatory Authority",
+   "domain": "ogra.org.pk",
+   "url": "https://ogra.org.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 30
+  },
+  {
+   "name": "Pakistan Telecommunication Authority",
+   "domain": "pta.gov.pk",
+   "url": "https://pta.gov.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 67
+  },
+  {
+   "name": "Competition Commission of Pakistan",
+   "domain": "cc.gov.pk",
+   "url": "https://cc.gov.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 30
+  },
+  {
+   "name": "Pakistan Electronic Media Regulatory Authority",
+   "domain": "pemra.gov.pk",
+   "url": "https://pemra.gov.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 20
+  },
+  {
+   "name": "Pakistan Nuclear Regulatory Authority",
+   "domain": "pnra.org",
+   "url": "https://pnra.org/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 16
+  },
+  {
+   "name": "Public Procurement Regulatory Authority",
+   "domain": "ppra.gov.pk",
+   "url": "https://ppra.gov.pk/",
+   "category": "Regulators",
+   "category_id": "regulators",
+   "pages_indexed_by_askpakistan": 21
+  },
+  {
+   "name": "e-Khidmat Markaz Punjab",
+   "domain": "ekhidmatmarkaz.punjab.gov.pk",
+   "url": "https://ekhidmatmarkaz.punjab.gov.pk/_login/Signin.aspx?ReturnUrl=%2f_layouts%2f15%2fAuthenticate.aspx%3fSource%3d%252F&Source=%2F",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 1
+  },
+  {
+   "name": "Excise, Taxation & Narcotics Control Department, Punjab",
+   "domain": "excise.punjab.gov.pk",
+   "url": "https://excise.punjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 87
+  },
+  {
+   "name": "Government of the Punjab",
+   "domain": "punjab.gov.pk",
+   "url": "https://punjab.gov.pk/core/install.php",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 188
+  },
+  {
+   "name": "Agriculture Department, Punjab",
+   "domain": "agripunjab.gov.pk",
+   "url": "https://agripunjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 77
+  },
+  {
+   "name": "Board of Revenue, Punjab",
+   "domain": "bor.punjab.gov.pk",
+   "url": "https://bor.punjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "Chief Minister Punjab",
+   "domain": "cmpunjab.gov.pk",
+   "url": "http://cmpunjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 7
+  },
+  {
+   "name": "Lahore Development Authority",
+   "domain": "lda.gop.pk",
+   "url": "https://lda.gop.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 3
+  },
+  {
+   "name": "Primary & Secondary Healthcare Department, Punjab",
+   "domain": "pshealthpunjab.gov.pk",
+   "url": "https://pshealthpunjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 36
+  },
+  {
+   "name": "Punjab Food Authority",
+   "domain": "pfa.gop.pk",
+   "url": "https://pfa.gop.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 27
+  },
+  {
+   "name": "Punjab Revenue Authority",
+   "domain": "pra.punjab.gov.pk",
+   "url": "https://pra.punjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 27
+  },
+  {
+   "name": "School Education Department, Punjab",
+   "domain": "schools.punjab.gov.pk",
+   "url": "https://schools.punjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 65
+  },
+  {
+   "name": "Specialized Healthcare & Medical Education Department, Punjab",
+   "domain": "health.punjab.gov.pk",
+   "url": "https://health.punjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 41
+  },
+  {
+   "name": "Labour & Human Resource Department, Punjab",
+   "domain": "labour.punjab.gov.pk",
+   "url": "https://labour.punjab.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 19
+  },
+  {
+   "name": "Provincial Assembly of the Punjab",
+   "domain": "pap.gov.pk",
+   "url": "https://pap.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 32
+  },
+  {
+   "name": "Punjab Education Sector Reform Programme",
+   "domain": "pesrp.edu.pk",
+   "url": "https://pesrp.edu.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 35
+  },
+  {
+   "name": "Punjab Information Technology Board",
+   "domain": "pitb.gov.pk",
+   "url": "https://pitb.gov.pk/",
+   "category": "Punjab",
+   "category_id": "provincial-punjab",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "Excise, Taxation & Narcotics Control Department, Sindh",
+   "domain": "excise.gos.pk",
+   "url": "https://excise.gos.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 211
+  },
+  {
+   "name": "Government of Sindh",
+   "domain": "www.sindh.gov.pk",
+   "url": "https://www.sindh.gov.pk:443/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 110
+  },
+  {
+   "name": "Sindh Zameen (Land Records, Board of Revenue Sindh)",
+   "domain": "sindhzameen.gos.pk",
+   "url": "https://sindhzameen.gos.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 110
+  },
+  {
+   "name": "Karachi Metropolitan Corporation",
+   "domain": "kmc.gos.pk",
+   "url": "https://kmc.gos.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 82
+  },
+  {
+   "name": "School Education & Literacy Department, Sindh",
+   "domain": "sindheducation.gov.pk",
+   "url": "https://sindheducation.gov.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 76
+  },
+  {
+   "name": "Sindh Building Control Authority",
+   "domain": "sbca.gos.pk",
+   "url": "https://sbca.gos.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 71
+  },
+  {
+   "name": "Sindh Minimum Wages Board",
+   "domain": "mwb.sindh.gov.pk",
+   "url": "https://mwb.sindh.gov.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 18
+  },
+  {
+   "name": "Sindh Revenue Board",
+   "domain": "www.srb.gos.pk",
+   "url": "https://www.srb.gos.pk/srb/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 35
+  },
+  {
+   "name": "Finance Department, Sindh",
+   "domain": "finance.gos.pk",
+   "url": "https://finance.gos.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 22
+  },
+  {
+   "name": "Sindh Food Authority",
+   "domain": "sfa.gos.pk",
+   "url": "https://sfa.gos.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 26
+  },
+  {
+   "name": "Sindh Higher Education Commission",
+   "domain": "sindhhec.gov.pk",
+   "url": "https://sindhhec.gov.pk/",
+   "category": "Sindh",
+   "category_id": "provincial-sindh",
+   "pages_indexed_by_askpakistan": 11
+  },
+  {
+   "name": "Excise, Taxation & Narcotics Control Department, Khyber Pakhtunkhwa",
+   "domain": "www.kpexcise.gov.pk",
+   "url": "https://www.kpexcise.gov.pk/new/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 148
+  },
+  {
+   "name": "KP e-Citizen Portal",
+   "domain": "ecitizen.kp.gov.pk",
+   "url": "https://ecitizen.kp.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 1
+  },
+  {
+   "name": "Dastak (KP Citizen Services App Portal)",
+   "domain": "dastak.kp.gov.pk",
+   "url": "https://dastak.kp.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 1
+  },
+  {
+   "name": "Elementary & Secondary Education Department, Khyber Pakhtunkhwa",
+   "domain": "kpese.gov.pk",
+   "url": "https://kpese.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 85
+  },
+  {
+   "name": "Health Department, Khyber Pakhtunkhwa",
+   "domain": "healthkp.gov.pk",
+   "url": "https://healthkp.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 88
+  },
+  {
+   "name": "Khyber Pakhtunkhwa Revenue Authority",
+   "domain": "kpra.gov.pk",
+   "url": "https://kpra.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 68
+  },
+  {
+   "name": "Khyber Pakhtunkhwa Revenue Authority",
+   "domain": "kpra.kp.gov.pk",
+   "url": "https://kpra.kp.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 15
+  },
+  {
+   "name": "KP e-Stamping",
+   "domain": "estamping.kp.gov.pk",
+   "url": "https://estamping.kp.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 8
+  },
+  {
+   "name": "Khyber Pakhtunkhwa Food Safety & Halal Food Authority",
+   "domain": "kpfsa.gov.pk",
+   "url": "https://kpfsa.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 23
+  },
+  {
+   "name": "Khyber Pakhtunkhwa Information Technology Board",
+   "domain": "kpitb.gov.pk",
+   "url": "https://kpitb.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 29
+  },
+  {
+   "name": "Local Government Department, Khyber Pakhtunkhwa",
+   "domain": "lgkp.gov.pk",
+   "url": "https://lgkp.gov.pk/",
+   "category": "Khyber Pakhtunkhwa",
+   "category_id": "provincial-kp",
+   "pages_indexed_by_askpakistan": 28
+  },
+  {
+   "name": "Government of Balochistan",
+   "domain": "balochistan.gov.pk",
+   "url": "https://balochistan.gov.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 222
+  },
+  {
+   "name": "Balochistan Revenue Authority",
+   "domain": "bra.gob.pk",
+   "url": "https://bra.gob.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 6
+  },
+  {
+   "name": "Balochistan Zameen (Land Records)",
+   "domain": "balochistan-zameen.gob.pk",
+   "url": "https://balochistan-zameen.gob.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 8
+  },
+  {
+   "name": "Excise Portal Balochistan (vehicle tax/registration)",
+   "domain": "exciseportal.balochistan.gov.pk",
+   "url": "https://exciseportal.balochistan.gov.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 1
+  },
+  {
+   "name": "Excise, Taxation & Anti-Narcotics Department, Balochistan",
+   "domain": "excise.balochistan.gov.pk",
+   "url": "https://excise.balochistan.gov.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 37
+  },
+  {
+   "name": "Finance Department, Balochistan",
+   "domain": "finance.balochistan.gov.pk",
+   "url": "https://finance.balochistan.gov.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 1
+  },
+  {
+   "name": "Health Department, Balochistan",
+   "domain": "health.balochistan.gov.pk",
+   "url": "https://health.balochistan.gov.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 28
+  },
+  {
+   "name": "School Education Department, Balochistan",
+   "domain": "sed.balochistan.gov.pk",
+   "url": "https://sed.balochistan.gov.pk/",
+   "category": "Balochistan",
+   "category_id": "provincial-balochistan",
+   "pages_indexed_by_askpakistan": 4
+  },
+  {
+   "name": "Government of Azad Jammu & Kashmir",
+   "domain": "ajk.gov.pk",
+   "url": "https://ajk.gov.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 175
+  },
+  {
+   "name": "Government of Gilgit-Baltistan",
+   "domain": "gilgitbaltistan.gov.pk",
+   "url": "https://gilgitbaltistan.gov.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 31
+  },
+  {
+   "name": "Azad Jammu & Kashmir Police",
+   "domain": "ajkpolice.gok.pk",
+   "url": "https://ajkpolice.gok.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 78
+  },
+  {
+   "name": "Excise & Taxation Department, Gilgit-Baltistan",
+   "domain": "gbexcise.gov.pk",
+   "url": "https://gbexcise.gov.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 40
+  },
+  {
+   "name": "Gilgit-Baltistan Police",
+   "domain": "gbp.gov.pk",
+   "url": "https://gbp.gov.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 50
+  },
+  {
+   "name": "Azad Jammu & Kashmir Legislative Assembly",
+   "domain": "ajkassembly.gok.pk",
+   "url": "https://ajkassembly.gok.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 25
+  },
+  {
+   "name": "Gilgit-Baltistan Chief Court",
+   "domain": "www.gbcc.gov.pk",
+   "url": "https://www.gbcc.gov.pk/index.aspx",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 28
+  },
+  {
+   "name": "Health Department, Azad Jammu & Kashmir",
+   "domain": "healthajk.gok.pk",
+   "url": "https://healthajk.gok.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 14
+  },
+  {
+   "name": "High Court of Azad Jammu & Kashmir",
+   "domain": "ajkhighcourt.gok.pk",
+   "url": "https://ajkhighcourt.gok.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 10
+  },
+  {
+   "name": "Prime Minister of Azad Jammu & Kashmir",
+   "domain": "ajkpm.gok.pk",
+   "url": "https://ajkpm.gok.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 11
+  },
+  {
+   "name": "Supreme Court of Azad Jammu & Kashmir",
+   "domain": "ajksupremecourt.gok.pk",
+   "url": "https://ajksupremecourt.gok.pk/",
+   "category": "Gilgit-Baltistan & AJK",
+   "category_id": "provincial-gb-ajk",
+   "pages_indexed_by_askpakistan": 2
+  },
+  {
+   "name": "Excise & Taxation Department, Islamabad",
+   "domain": "islamabadexcise.gov.pk",
+   "url": "https://islamabadexcise.gov.pk/",
+   "category": "Islamabad Capital Territory",
+   "category_id": "islamabad",
+   "pages_indexed_by_askpakistan": 46
+  },
+  {
+   "name": "Capital Development Authority, Islamabad",
+   "domain": "cda.gov.pk",
+   "url": "https://cda.gov.pk/",
+   "category": "Islamabad Capital Territory",
+   "category_id": "islamabad",
+   "pages_indexed_by_askpakistan": 42
+  },
+  {
+   "name": "Federal Directorate of Education, Islamabad",
+   "domain": "fde.gov.pk",
+   "url": "https://fde.gov.pk/",
+   "category": "Islamabad Capital Territory",
+   "category_id": "islamabad",
+   "pages_indexed_by_askpakistan": 28
+  },
+  {
+   "name": "Islamabad Capital Territory Administration",
+   "domain": "ictadministration.gov.pk",
+   "url": "https://ictadministration.gov.pk/",
+   "category": "Islamabad Capital Territory",
+   "category_id": "islamabad",
+   "pages_indexed_by_askpakistan": 21
+  },
+  {
+   "name": "Islamabad Capital Territory Police",
+   "domain": "islamabadpolice.gov.pk",
+   "url": "https://islamabadpolice.gov.pk/",
+   "category": "Islamabad Capital Territory",
+   "category_id": "islamabad",
+   "pages_indexed_by_askpakistan": 68
+  },
+  {
+   "name": "Metropolitan Corporation Islamabad",
+   "domain": "mci.gov.pk",
+   "url": "https://mci.gov.pk/",
+   "category": "Islamabad Capital Territory",
+   "category_id": "islamabad",
+   "pages_indexed_by_askpakistan": 18
+  },
+  {
+   "name": "Ministry of Foreign Affairs",
+   "domain": "mofa.gov.pk",
+   "url": "https://mofa.gov.pk/",
+   "category": "Overseas Pakistanis",
+   "category_id": "overseas",
+   "pages_indexed_by_askpakistan": 79
+  },
+  {
+   "name": "Ministry of Overseas Pakistanis & Human Resource Development",
+   "domain": "ophrd.gov.pk",
+   "url": "https://ophrd.gov.pk/",
+   "category": "Overseas Pakistanis",
+   "category_id": "overseas",
+   "pages_indexed_by_askpakistan": 44
+  },
+  {
+   "name": "Pakistan Bureau of Statistics",
+   "domain": "www.pbs.gov.pk",
+   "url": "https://www.pbs.gov.pk/",
+   "category": "Statistics & data",
+   "category_id": "stats-data",
+   "pages_indexed_by_askpakistan": 83
+  },
+  {
+   "name": "Ministry of Planning, Development & Special Initiatives (Planning Commission)",
+   "domain": "pc.gov.pk",
+   "url": "https://pc.gov.pk/",
+   "category": "Statistics & data",
+   "category_id": "stats-data",
+   "pages_indexed_by_askpakistan": 28
+  }
+ ]
+}

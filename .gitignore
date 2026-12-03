@@ -1,0 +1,37 @@
+# --- AI agent / Claude working files (kept local, not published) ---
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+.markdownlint.json
+docs/
+DESIGN.md
+.playwright-mcp/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+service-account*.json
+*-credentials.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# --- Node / web ---
+node_modules/
+dist/
+build/
+.vite/
+*.log
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
