@@ -210,17 +210,37 @@ def test_is_official_domain():
     assert not kb.is_official_domain("")
 
 
-def _grounded(text, domains):
+def _grounded(text, domains, supports=None):
     chunks = [SimpleNamespace(web=SimpleNamespace(domain=d, title=d, uri=f"https://redirect/{d}")) for d in domains]
-    meta = SimpleNamespace(grounding_chunks=chunks)
+    meta = SimpleNamespace(grounding_chunks=chunks, grounding_supports=[SimpleNamespace(grounding_chunk_indices=s) for s in supports or []])
     return SimpleNamespace(text=text, candidates=[SimpleNamespace(grounding_metadata=meta)])
 
 
-def test_search_keeps_only_official_sources(monkeypatch):
-    resp = _grounded("File your return on IRIS.", ["fbr.gov.pk", "propakistani.pk", "fbr.gov.pk"])
+def _fake_search(monkeypatch, resp):
     monkeypatch.setattr(agent, "client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=lambda **_: resp)))
+
+
+def test_search_keeps_official_sources(monkeypatch):
+    _fake_search(monkeypatch, _grounded("File your return on IRIS.", ["fbr.gov.pk", "fbr.gov.pk"]))
     out = agent.search_official("how to become a filer")
     assert out["found"] and [s["title"] for s in out["sources"]] == ["fbr.gov.pk"]
+
+
+def test_search_rejects_answer_backed_by_unofficial_page(monkeypatch):
+    _fake_search(monkeypatch, _grounded("File on IRIS.", ["fbr.gov.pk", "propakistani.pk"], supports=[[0], [1]]))
+    assert agent.search_official("x") == {"found": False}
+
+
+def test_search_ignores_unused_unofficial_chunk(monkeypatch):
+    _fake_search(monkeypatch, _grounded("File on IRIS.", ["fbr.gov.pk", "propakistani.pk"], supports=[[0]]))
+    assert agent.search_official("x")["found"]
+
+
+def test_search_ignores_title_spoofing(monkeypatch):
+    chunk = SimpleNamespace(web=SimpleNamespace(domain="evil.com", title="fbr.gov.pk", uri="https://evil.com"))
+    meta = SimpleNamespace(grounding_chunks=[chunk], grounding_supports=[])
+    _fake_search(monkeypatch, SimpleNamespace(text="x", candidates=[SimpleNamespace(grounding_metadata=meta)]))
+    assert agent.search_official("x") == {"found": False}
 
 
 def test_search_without_official_sources_is_not_found(monkeypatch):
@@ -234,6 +254,6 @@ def test_web_answer_is_marked_confirm(api, monkeypatch):
         self.web_sources.append({"title": "fbr.gov.pk", "url": "https://fbr.gov.pk"})
         return "Official websites say: file on IRIS."
     monkeypatch.setattr(agent.Turn, "run", run)
-    monkeypatch.setattr(agent, "fact_check", lambda reply, ids: {"status": "none", "issues": []})
+    monkeypatch.setattr(agent, "fact_check", lambda reply, ids: {"status": "verified", "issues": []})
     body = api.post("/api/ask", json={"messages": [{"role": "user", "text": "filer kaise banun"}]}).json()
     assert body["fact_check"]["status"] == "confirm" and body["web_sources"][0]["title"] == "fbr.gov.pk"

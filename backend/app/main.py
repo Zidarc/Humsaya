@@ -92,8 +92,8 @@ def ask(body: AskIn):
     except Exception:  # a failed check must never show as "verified"
         log.exception("fact-check failed")
         fact = {"status": "confirm", "issues": ["Fact-check could not run"]}
-    if turn.web_sources and fact["status"] == "none":
-        fact = {"status": "confirm", "issues": ["Answer from official websites, not hand-checked"]}
+    if turn.web_sources:  # web answers are never hand-checked, whatever the fact-checker said
+        fact = {"status": "confirm", "issues": fact["issues"] + ["Answer from official websites, not hand-checked"]}
     if turn.case:
         turn.case["fact_check"] = fact
         turn.case["created_at"] = now_iso()

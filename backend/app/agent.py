@@ -98,13 +98,18 @@ def search_official(question: str) -> dict:
                                          tools=[types.Tool(google_search=types.GoogleSearch())])
     r = client().models.generate_content(model=MODEL, contents=question, config=config)
     meta = r.candidates[0].grounding_metadata if r.candidates else None
+    chunks = (meta.grounding_chunks or []) if meta else []
+    # Only the domain field counts (a page title can say anything).
+    domains = [(c.web.domain or "") if c.web else "" for c in chunks]
+    used = {i for s in (getattr(meta, "grounding_supports", None) or []) for i in (s.grounding_chunk_indices or [])}
+    used = used or set(range(len(chunks)))
+    if any(not kb.is_official_domain(domains[i]) for i in used if i < len(chunks)):
+        return {"found": False}  # part of the answer leans on a non-official page: don't use it
     sources, seen = [], set()
-    for chunk in (meta.grounding_chunks or []) if meta else []:
-        web = chunk.web
-        domain = (web.domain or web.title or "") if web else ""
-        if web and web.uri and kb.is_official_domain(domain) and domain not in seen:
-            seen.add(domain)
-            sources.append({"title": domain, "url": web.uri})
+    for i in sorted(used):
+        if i < len(chunks) and chunks[i].web and chunks[i].web.uri and domains[i] not in seen:
+            seen.add(domains[i])
+            sources.append({"title": domains[i], "url": chunks[i].web.uri})
     answer = (r.text or "").strip()
     if not sources or not answer or "NOT_FOUND" in answer:
         return {"found": False}
