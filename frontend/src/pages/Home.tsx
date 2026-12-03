@@ -1,13 +1,13 @@
 import { Baby, CheckCircle2, Ellipsis, IdCard, Keyboard, Landmark, Loader2, Mic, MicOff, Plane, Play, Send, Square, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type ToolCall } from '../api'
+import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type Source, type ToolCall } from '../api'
 import { blobToBase64, record, speak, stopSpeaking, type Recording } from '../audio'
 import { CaseView } from '../components/CaseView'
 import { FactCheckBadge, Notice, TopBar } from '../components/ui'
 import { useLang, type Key } from '../i18n'
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking'
-type Entry = { role: 'user' | 'agent'; text: string; trace?: ToolCall[]; fact?: FactCheck }
+type Entry = { role: 'user' | 'agent'; text: string; trace?: ToolCall[]; fact?: FactCheck; sources?: Source[] }
 type Pending = { audio?: string; messages: Entry[] }
 
 const TILES: { icon: typeof IdCard; ur: string; en: string }[] = [
@@ -46,7 +46,7 @@ export default function Home() {
       })
       const next: Entry[] = [...p.messages]
       if (res.transcript) next.push({ role: 'user', text: res.transcript })
-      next.push({ role: 'agent', text: res.reply, trace: res.trace, fact: res.fact_check })
+      next.push({ role: 'agent', text: res.reply, trace: res.trace, fact: res.fact_check, sources: res.web_sources })
       setEntries(next)
       if (res.case) setCaseValue(res.case)
       setPhase('speaking')
@@ -273,6 +273,13 @@ function Bubble({ entry }: { entry: Entry }) {
         </button>
       </div>
       {entry.fact && <FactCheckBadge fact={entry.fact} />}
+      {!!entry.sources?.length && (
+        <p className="t-sm text-muted flex flex-wrap gap-x-3">
+          {entry.sources.map(s => (
+            <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="latin text-primary underline underline-offset-4 inline-flex items-center min-h-11">{s.title}</a>
+          ))}
+        </p>
+      )}
     </div>
   )
 }

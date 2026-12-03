@@ -59,6 +59,7 @@ export type AskResult = {
   trace: ToolCall[]
   case: Case | null
   fact_check: FactCheck
+  web_sources: Source[]
 }
 
 export type Msg = { role: 'user' | 'agent'; text: string }
