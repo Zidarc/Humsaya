@@ -5,11 +5,12 @@ import hmac
 import logging
 import os
 import secrets
-from collections import Counter
+import time
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -24,6 +25,27 @@ MAX_AUDIO = 3 * 1024 * 1024
 MAX_IMAGE = 8 * 1024 * 1024
 DIDNT_CATCH = {"ur": "معاف کیجیے، آواز صاف نہیں آئی۔ دوبارہ بتا دیں؟",
                "en": "Sorry, I didn't catch that. Could you say it again?"}
+
+
+RATE_LIMIT = int(os.getenv("RATE_LIMIT", "40"))  # AI requests per IP per window
+RATE_WINDOW = 600
+_hits: dict[str, deque] = defaultdict(deque)
+
+
+@app.middleware("http")
+async def limit_ai_calls(request: Request, call_next):
+    """Every AI call spends credits, so cap them per visitor.
+    shortcut: in-memory per instance; move to Firestore/Redis if Cloud Run scales past a few instances."""
+    if request.method == "POST" and request.url.path.startswith(("/api/ask", "/api/tts", "/api/case/")):
+        forwarded = request.headers.get("x-forwarded-for", "")
+        ip = forwarded.split(",")[-1].strip() or (request.client.host if request.client else "?")  # last hop = added by Google
+        now, hits = time.monotonic(), _hits[ip]
+        while hits and now - hits[0] > RATE_WINDOW:
+            hits.popleft()
+        if len(hits) >= RATE_LIMIT:
+            return JSONResponse({"error": "rate_limited"}, status_code=429)
+        hits.append(now)
+    return await call_next(request)
 
 
 @app.exception_handler(agent.AINotConfigured)

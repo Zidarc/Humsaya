@@ -125,6 +125,7 @@ def test_judge(item, reading, expected):
 @pytest.fixture
 def api(monkeypatch):
     monkeypatch.setattr(main, "store", main.make_store())
+    main._hits.clear()
     monkeypatch.setattr(agent, "fact_check", lambda reply, ids: {"status": "verified", "issues": []})
     return TestClient(main.app)
 
@@ -265,3 +266,13 @@ def test_eval_questions_rank_expected_service_first():
     cases = json.loads((Path(__file__).parents[1] / "eval" / "questions.json").read_text(encoding="utf-8"))
     misses = [c["q"] for c in cases if c.get("service") and kb.search(c["q"])[0]["id"] != c["service"]]
     assert not misses, misses
+
+
+def test_rate_limit_per_visitor(api, monkeypatch):
+    monkeypatch.setattr(main, "RATE_LIMIT", 2)
+    monkeypatch.setattr(agent, "transcribe", lambda a, m: agent.Transcript(text="", clear=False))
+    body = {"audio_base64": base64.b64encode(b"RIFF").decode()}
+    codes = [api.post("/api/ask", json=body, headers={"X-Forwarded-For": "1.1.1.1"}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+    assert api.post("/api/ask", json=body, headers={"X-Forwarded-For": "2.2.2.2"}).status_code == 200
+    assert api.get("/api/services").status_code == 200  # reads are not limited
