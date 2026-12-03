@@ -1,0 +1,142 @@
+"""Knowledge base: the hand-checked services (services.json) and the official
+source directory (sources.json). Pure functions, no AI, so the facts the agent
+uses are deterministic and testable."""
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from urllib.parse import quote_plus
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+SPEEDS = ("normal", "urgent", "executive")
+DELIVERY_FEE = 165  # NADRA card delivery within Pakistan (feeStructure page)
+
+
+@lru_cache
+def _kb() -> dict:
+    return json.loads((DATA / "services.json").read_text(encoding="utf-8"))
+
+
+@lru_cache
+def source_directory() -> dict:
+    return json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
+
+
+def services() -> list[dict]:
+    return _kb()["services"]
+
+
+def documents() -> dict:
+    return _kb()["documents"]
+
+
+def get_service(service_id: str) -> dict | None:
+    return next((s for s in services() if s["id"] == service_id), None)
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"\w+", text.lower()))
+
+
+def search(query: str, limit: int = 3) -> list[dict]:
+    """Rank services by word overlap with names and aliases (Urdu, Roman Urdu, English)."""
+    q = _words(query)
+    q_lower = query.lower()
+    scored = []
+    for s in services():
+        names = [s["name_en"], s["name_ur"], *s["aliases"]]
+        score = sum(len(q & _words(n)) for n in names)
+        score += sum(3 for a in s["aliases"] if a.lower() in q_lower)  # whole-phrase hits weigh more
+        if s["id"] in q_lower:
+            score += 5
+        if score:
+            scored.append((score, s))
+    scored.sort(key=lambda x: -x[0])
+    return [s for _, s in scored[:limit]]
+
+
+def fees_for(service_id: str, speed: str | None = None, variant: str | None = None) -> list[dict]:
+    s = get_service(service_id)
+    if not s:
+        return []
+    rows = s["fees"]
+    if speed:
+        rows = [r for r in rows if r["speed"] == speed]
+    if variant:
+        rows = [r for r in rows if r["variant"].lower() == variant.lower()]
+    return rows
+
+
+def known_fee_amounts(service_ids: list[str]) -> set[int]:
+    amounts = {DELIVERY_FEE}
+    for sid in service_ids:
+        amounts |= {r["amount"] for r in fees_for(sid)}
+    return amounts
+
+
+def office_link(service_id: str, lat: float | None = None, lng: float | None = None, city: str = "") -> dict:
+    """A Google Maps search for the right kind of office near the user. We don't keep our own
+    office list, so we never show a made-up address.
+    shortcut: Maps search link instead of the Places API; upgrade when a Maps key is set."""
+    s = get_service(service_id)
+    query = s["office"]["query"] if s else "government office"
+    if lat is not None and lng is not None:
+        url = f"https://www.google.com/maps/search/{quote_plus(query)}/@{lat:.5f},{lng:.5f},14z"
+    else:
+        url = f"https://www.google.com/maps/search/?api=1&query={quote_plus(f'{query} {city}'.strip())}"
+    return {"kind": s["office"]["kind"] if s else "other", "query": query, "city": city, "maps_url": url}
+
+
+def service_brief(s: dict) -> dict:
+    """What the agent sees from lookup_service: enough to answer, nothing it could misquote."""
+    docs = documents()
+    return {
+        "id": s["id"],
+        "name_en": s["name_en"],
+        "name_ur": s["name_ur"],
+        "agency": s["agency"],
+        "summary_en": s["summary_en"],
+        "summary_ur": s["summary_ur"],
+        "documents": [
+            {"name_en": docs[d["id"]]["name_en"], "name_ur": docs[d["id"]]["name_ur"],
+             "why_en": d["why_en"], "why_ur": d["why_ur"],
+             "optional": d.get("optional", docs[d["id"]].get("optional", False))}
+            for d in s["documents"]
+        ],
+        "speeds_available": sorted({f["speed"] for f in s["fees"]}, key=SPEEDS.index) if s["fees"] else [],
+        "variants_available": sorted({f["variant"] for f in s["fees"]}),
+        "fee_note_en": s.get("fee_note_en"),
+        "fee_note_ur": s.get("fee_note_ur"),
+        "steps_en": s["steps_en"],
+        "steps_ur": s["steps_ur"],
+        "sources": s["sources"],
+        "verified": s["verified"],
+        "last_verified": s["last_verified"],
+    }
+
+
+def checklist_items(service_ids: list[str]) -> list[dict]:
+    docs = documents()
+    items = []
+    for sid in service_ids:
+        s = get_service(sid)
+        if not s:
+            continue
+        for d in s["documents"]:
+            doc = docs[d["id"]]
+            items.append({
+                "key": f"{sid}.{d['id']}",
+                "service_id": sid,
+                "doc_id": d["id"],
+                "name_en": doc["name_en"],
+                "name_ur": doc["name_ur"],
+                "why_en": d["why_en"],
+                "why_ur": d["why_ur"],
+                "doc_type": doc["doc_type"],
+                "sample": doc["sample"],
+                "expiry_ok": doc.get("expiry_ok", False),
+                "optional": d.get("optional", doc.get("optional", False)),
+                "get_service": doc.get("get_service"),
+                "status": "unchecked",
+            })
+    return items
