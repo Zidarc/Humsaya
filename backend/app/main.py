@@ -1,0 +1,236 @@
+"""Humsaya API + the built web app, one Cloud Run service."""
+import base64
+import binascii
+import hmac
+import logging
+import os
+import secrets
+from collections import Counter
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel, Field
+
+from . import agent, kb, pii
+from .store import make_store, now_iso
+
+log = logging.getLogger("humsaya")
+app = FastAPI(title="Humsaya")
+store = make_store()
+WEB_DIST = Path(os.getenv("WEB_DIST", Path(__file__).resolve().parents[2] / "frontend" / "dist"))
+MAX_AUDIO = 3 * 1024 * 1024
+MAX_IMAGE = 8 * 1024 * 1024
+DIDNT_CATCH = {"ur": "معاف کیجیے، آواز صاف نہیں آئی۔ دوبارہ بتا دیں؟",
+               "en": "Sorry, I didn't catch that. Could you say it again?"}
+
+
+@app.exception_handler(agent.AINotConfigured)
+async def _no_ai(_, exc):
+    return JSONResponse({"error": "ai_not_configured", "detail": str(exc)}, status_code=503)
+
+
+def _ai_call(fn, *args):
+    """Run an AI call; turn SDK failures into a clean 502 the UI can show as 'try again'."""
+    try:
+        return fn(*args)
+    except agent.AINotConfigured:
+        raise
+    except Exception as exc:  # network, quota, safety block: the user just sees "try again"
+        log.exception("AI call failed")
+        raise HTTPException(502, {"error": "ai_error", "detail": type(exc).__name__}) from exc
+
+
+# ---------- Ask ----------
+
+class Message(BaseModel):
+    role: Literal["user", "agent"]
+    text: str = Field(max_length=2000)
+
+
+class Location(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+class AskIn(BaseModel):
+    messages: list[Message] = Field(default_factory=list, max_length=40)
+    lang: Literal["ur", "en"] = "ur"
+    location: Location | None = None
+    audio_base64: str | None = None
+    audio_mime: Literal["audio/wav", "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4"] = "audio/wav"
+
+
+@app.post("/api/ask")
+def ask(body: AskIn):
+    messages = [m.model_dump() for m in body.messages]
+    transcript = None
+    if body.audio_base64:
+        try:
+            audio = base64.b64decode(body.audio_base64, validate=True)
+        except binascii.Error:
+            raise HTTPException(400, {"error": "bad_audio"})
+        if len(audio) > MAX_AUDIO:
+            raise HTTPException(413, {"error": "audio_too_long"})
+        heard = _ai_call(agent.transcribe, audio, body.audio_mime)
+        if not heard.clear or not heard.text.strip():
+            return {"reply": DIDNT_CATCH[body.lang], "transcript": "", "trace": [], "case": None,
+                    "fact_check": {"status": "none", "issues": []}}
+        transcript = heard.text.strip()
+        messages.append({"role": "user", "text": transcript})
+    while messages and messages[0]["role"] == "agent":  # the model expects the user to speak first
+        messages.pop(0)
+    if not messages or messages[-1]["role"] != "user":
+        raise HTTPException(400, {"error": "no_question"})
+
+    turn = agent.Turn(body.lang, body.location.model_dump() if body.location else None)
+    reply = _ai_call(turn.run, messages)
+    checked_ids = [s["id"] for s in turn.case["services"]] if turn.case else turn.looked_up
+    try:
+        fact = agent.fact_check(reply, checked_ids)
+    except Exception:  # a failed check must never show as "verified"
+        log.exception("fact-check failed")
+        fact = {"status": "confirm", "issues": ["Fact-check could not run"]}
+    if turn.case:
+        turn.case["fact_check"] = fact
+        turn.case["created_at"] = now_iso()
+        store.put_case(turn.case)
+
+    store.add_conversation({
+        "id": secrets.token_hex(8), "at": now_iso(), "channel": "web", "lang": body.lang,
+        "voice": bool(body.audio_base64), "question": pii.mask(messages[-1]["text"]), "reply": pii.mask(reply),
+        "services": checked_ids, "tools": [t["tool"] for t in turn.trace], "fact_check": fact["status"],
+        "issues": fact["issues"], "case_token": turn.case["token"] if turn.case else None,
+    })
+    return {"reply": reply, "transcript": transcript, "trace": turn.trace, "case": turn.case, "fact_check": fact}
+
+
+# ---------- Case ("My case" page) ----------
+
+def _case_or_404(token: str) -> dict:
+    case = store.get_case(token)
+    if not case:
+        raise HTTPException(404, {"error": "case_not_found"})
+    return case
+
+
+def _item_or_404(case: dict, key: str) -> dict:
+    item = next((i for i in case["items"] if i["key"] == key), None)
+    if not item:
+        raise HTTPException(404, {"error": "item_not_found"})
+    return item
+
+
+@app.get("/api/case/{token}")
+def get_case(token: str):
+    return _case_or_404(token)
+
+
+class ItemStatusIn(BaseModel):
+    status: Literal["missing", "unchecked"]
+
+
+@app.post("/api/case/{token}/items/{key}")
+def set_item_status(token: str, key: str, body: ItemStatusIn):
+    case = _case_or_404(token)
+    _item_or_404(case, key)["status"] = body.status
+    store.put_case(case)
+    return case
+
+
+@app.post("/api/case/{token}/items/{key}/check")
+async def check_item(token: str, key: str, image: UploadFile = File(...)):
+    case = _case_or_404(token)
+    item = _item_or_404(case, key)
+    if not (image.content_type or "").startswith("image/"):
+        raise HTTPException(415, {"error": "not_an_image"})
+    data = await image.read(MAX_IMAGE + 1)
+    if len(data) > MAX_IMAGE:
+        raise HTTPException(413, {"error": "image_too_big"})
+    reading = _ai_call(agent.read_document, data, image.content_type)
+    del data  # the photo is never stored
+    item["status"] = agent.judge(item, reading)
+    store.put_case(case)
+    # The name is shown back once so the user can confirm it's the right card; it is not stored.
+    return {"status": item["status"], "doc_type": reading.doc_type, "holder_name": reading.holder_name,
+            "expiry_date": reading.expiry_date, "case": case}
+
+
+@app.get("/api/office")
+def office(service_id: str, lat: float | None = None, lng: float | None = None, city: str = ""):
+    if not kb.get_service(service_id):
+        raise HTTPException(404, {"error": "service_not_found"})
+    return kb.office_link(service_id, lat, lng, city)
+
+
+# ---------- Knowledge base, read-aloud ----------
+
+@app.get("/api/services")
+def list_services():
+    return [{"id": s["id"], "name_en": s["name_en"], "name_ur": s["name_ur"], "agency": s["agency"],
+             "verified": s["verified"], "last_verified": s["last_verified"], "sources": s["sources"]}
+            for s in kb.services()]
+
+
+@app.get("/api/sources")
+def sources():
+    return kb.source_directory()
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(min_length=1, max_length=1200)
+
+
+_tts_cache: dict[str, bytes] = {}
+
+
+@app.post("/api/tts")
+def tts(body: SpeakIn):
+    audio = _tts_cache.get(body.text)
+    if audio is None:
+        audio = _ai_call(agent.speak, body.text)
+        if len(_tts_cache) > 300:
+            _tts_cache.clear()  # shortcut: crude cap instead of LRU; fine for demo traffic
+        _tts_cache[body.text] = audio
+    return Response(audio, media_type="audio/wav")
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "ai_configured": agent.ai_configured(), "model": agent.MODEL}
+
+
+# ---------- Admin ----------
+
+@app.get("/api/admin/summary")
+def admin_summary(x_admin_password: str = Header(default="")):
+    expected = os.getenv("ADMIN_PASSWORD", "")
+    if not expected or not hmac.compare_digest(x_admin_password, expected):
+        raise HTTPException(401, {"error": "wrong_password"})
+    rows = store.recent_conversations()
+    today = now_iso()[:10]
+    names = {s["id"]: s["name_en"] for s in kb.services()}
+    top = Counter(sid for r in rows for sid in r["services"]).most_common(5)
+    return {
+        "today": sum(r["at"].startswith(today) for r in rows),
+        "total": len(rows),
+        "top_services": [{"id": sid, "name": names.get(sid, sid), "count": n} for sid, n in top],
+        "flags": sum(r["fact_check"] == "confirm" for r in rows),
+        "conversations": rows[:50],
+    }
+
+
+# ---------- Web app (built frontend) ----------
+
+@app.get("/{path:path}", include_in_schema=False)
+def web(path: str):
+    if path.startswith("api/"):
+        raise HTTPException(404)
+    file = (WEB_DIST / path).resolve()
+    if path and file.is_file() and WEB_DIST.resolve() in file.parents:
+        return FileResponse(file)
+    index = WEB_DIST / "index.html"
+    if index.is_file():
+        return FileResponse(index)
+    return JSONResponse({"detail": "Frontend not built. Run `npm run build` in frontend/."}, status_code=404)

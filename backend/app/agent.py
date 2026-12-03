@@ -1,0 +1,303 @@
+"""The two agents and the AI helpers.
+
+1. Conversation agent: Gemini with tools (lookup_service, calc_fee, find_nearest_office,
+   make_checklist). It may only state facts that a tool returned.
+2. Fact-checker agent: re-reads every reply against the knowledge base before the user
+   sees the badge, plus a deterministic check that every fee figure exists in the KB.
+Plus: speech-to-text for voice input, a document reader for photos, and read-aloud (TTS).
+"""
+import base64
+import os
+import re
+import secrets
+from datetime import date
+from typing import Literal
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel, Field
+
+from . import kb
+
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+TTS_VOICE = os.getenv("GEMINI_TTS_VOICE", "Charon")  # masculine voice, matches DESIGN.md persona
+MAX_HISTORY = 12
+
+
+class AINotConfigured(RuntimeError):
+    pass
+
+
+_client: genai.Client | None = None
+
+
+def ai_configured() -> bool:
+    return bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+                or os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("1", "true"))
+
+
+def client() -> genai.Client:
+    global _client
+    if not ai_configured():
+        raise AINotConfigured("Set GEMINI_API_KEY, or GOOGLE_GENAI_USE_VERTEXAI=true with a GCP project.")
+    if _client is None:
+        _client = genai.Client()
+    return _client
+
+
+def _json_config(schema) -> types.GenerateContentConfig:
+    return types.GenerateContentConfig(response_mime_type="application/json", response_schema=schema)
+
+
+# ---------- 1. Conversation agent ----------
+
+SYSTEM_PROMPT = """You are Humsaya (ہمسایہ), a knowledgeable, respectful neighbour who helps people in Pakistan
+prepare for a government office visit: which papers to bring, the fee, and where to go.
+You are NOT a government service and never say or imply that you are.
+
+Rules:
+- Reply in {language}. {script_rule} Always use "aap", never "tum".
+- Your reply is spoken aloud: 1 to 3 short sentences, one instruction at a time, no lists, no markdown, no links.
+- Facts (documents, fees, days, steps, offices) may ONLY come from your tools. Never use your own memory for them.
+  Before answering about any task, call lookup_service. If it returns nothing, say the task is not in your list yet,
+  name the tasks you can help with, and suggest confirming at the office.
+- Ask at most one short question at a time, only when the answer changes the papers or the fee
+  (for example: normal or urgent; adult or child). If the user already said it, don't ask.
+- When you know the task and the speed, call calc_fee, then make_checklist with every task the user mentioned.
+  Then say how many papers are on their list, the fee, and that the full list with pictures is on the screen.
+- If lookup_service says verified=false, say the information should be confirmed at the office.
+- Fees are written as Rs followed by Western digits with commas, e.g. Rs 1,150.
+- Never ask for a CNIC number, phone number, PIN, OTP or payment. Never promise a result. You don't submit anything.
+- If you didn't understand, say so and ask them to say it again.
+"""
+
+LANG = {
+    "ur": ("Urdu", "Write in Urdu script (Nastaliq). Keep agency names like NADRA in Latin letters."),
+    "en": ("simple English", "Write in plain English for someone who reads slowly."),
+}
+
+TOOL_LABELS = {  # what the UI shows on the tool card
+    "lookup_service": ("Looking up {q}", "معلومات دیکھ رہا ہوں: {q}"),
+    "calc_fee": ("Working out the fee", "فیس کا حساب لگا رہا ہوں"),
+    "find_nearest_office": ("Finding the nearest office", "قریبی دفتر ڈھونڈ رہا ہوں"),
+    "make_checklist": ("Making your checklist", "آپ کی فہرست بنا رہا ہوں"),
+}
+
+
+def new_case(service_ids: list[str], speed: str, variant: str, lang: str) -> dict:
+    services = [s for s in (kb.get_service(i) for i in service_ids) if s]
+    fees = []
+    for s in services:
+        rows = kb.fees_for(s["id"], speed, variant or None) or kb.fees_for(s["id"], speed)
+        fees.append({"service_id": s["id"], "speed": speed, "rows": rows,
+                     "note_en": s.get("fee_note_en"), "note_ur": s.get("fee_note_ur")})
+    return {
+        "token": secrets.token_urlsafe(9),
+        "lang": lang,
+        "speed": speed,
+        "variant": variant,
+        "services": [{"id": s["id"], "name_en": s["name_en"], "name_ur": s["name_ur"], "agency": s["agency"],
+                      "steps_en": s["steps_en"], "steps_ur": s["steps_ur"], "sources": s["sources"],
+                      "verified": s["verified"], "last_verified": s["last_verified"]} for s in services],
+        "items": kb.checklist_items([s["id"] for s in services]),
+        "fees": fees,
+        "fact_check": {"status": "checking", "issues": []},
+    }
+
+
+class Turn:
+    """One agent turn. Tools are methods so each request keeps its own trace and case."""
+
+    def __init__(self, lang: str, location: dict | None):
+        self.lang = lang if lang in LANG else "ur"
+        self.location = location or {}
+        self.trace: list[dict] = []
+        self.looked_up: list[str] = []
+        self.case: dict | None = None
+
+    def _log(self, tool: str, args: dict, ok: bool, label_arg: str = "") -> None:
+        en, ur = TOOL_LABELS[tool]
+        self.trace.append({"tool": tool, "args": args, "ok": ok,
+                           "label_en": en.format(q=label_arg), "label_ur": ur.format(q=label_arg)})
+
+    def lookup_service(self, query: str) -> dict:
+        """Find a Pakistani government task in the knowledge base (CNIC, B-form, passport, birth certificate,
+        domicile, BISP...). Returns the documents needed, fees available, steps, sources and whether verified.
+
+        Args:
+            query: The task in the user's words, in English, Urdu or Roman Urdu, e.g. "CNIC renewal".
+        """
+        hits = kb.search(query)
+        for h in hits:
+            if h["id"] not in self.looked_up:
+                self.looked_up.append(h["id"])
+        label = hits[0]["name_ur" if self.lang == "ur" else "name_en"] if hits else query
+        self._log("lookup_service", {"query": query}, bool(hits), label)
+        if not hits:
+            return {"results": [], "available_tasks": [s["name_en"] for s in kb.services()]}
+        return {"results": [kb.service_brief(h) for h in hits]}
+
+    def calc_fee(self, service_id: str, speed: str, variant: str = "") -> dict:
+        """Get the exact fee and processing days for a task.
+
+        Args:
+            service_id: The id from lookup_service, e.g. "cnic_renewal".
+            speed: "normal", "urgent" or "executive".
+            variant: Optional, e.g. "Smart CNIC" or "36 pages, 5 years". Empty means all variants.
+        """
+        rows = kb.fees_for(service_id, speed, variant or None)
+        s = kb.get_service(service_id)
+        self._log("calc_fee", {"service_id": service_id, "speed": speed, "variant": variant}, bool(rows or s))
+        if not s:
+            return {"error": "unknown service_id"}
+        return {"fees": rows, "fee_note_en": s.get("fee_note_en"), "verified": s["verified"],
+                "card_delivery_fee_within_pakistan": kb.DELIVERY_FEE if s["agency"] == "NADRA" else None}
+
+    def find_nearest_office(self, service_id: str, city: str = "") -> dict:
+        """Find where to go for a task: a map search near the user (if they shared location) or in their city.
+
+        Args:
+            service_id: The id from lookup_service.
+            city: The user's city if they said it, e.g. "Lahore".
+        """
+        link = kb.office_link(service_id, self.location.get("lat"), self.location.get("lng"), city)
+        self._log("find_nearest_office", {"service_id": service_id, "city": city}, True)
+        return link
+
+    def make_checklist(self, service_ids: list[str], speed: str = "normal", variant: str = "") -> dict:
+        """Create the user's personal checklist (shown on their screen with sample pictures) for one or more tasks.
+
+        Args:
+            service_ids: Ids from lookup_service for every task the user needs, e.g. ["cnic_renewal", "b_form"].
+            speed: "normal", "urgent" or "executive".
+            variant: Optional fee variant, e.g. "Smart CNIC".
+        """
+        valid = [i for i in service_ids if kb.get_service(i)]
+        self._log("make_checklist", {"service_ids": service_ids, "speed": speed}, bool(valid))
+        if not valid:
+            return {"error": "no valid service_ids"}
+        self.case = new_case(valid, speed, variant, self.lang)
+        return {"ok": True, "papers": len(self.case["items"]),
+                "required_papers": sum(not i["optional"] for i in self.case["items"])}
+
+    def run(self, messages: list[dict]) -> str:
+        language, script_rule = LANG[self.lang]
+        contents = [types.Content(role="model" if m["role"] == "agent" else "user",
+                                  parts=[types.Part.from_text(text=m["text"])])
+                    for m in messages[-MAX_HISTORY:] if m.get("text")]
+        config = types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT.format(language=language, script_rule=script_rule),
+            tools=[self.lookup_service, self.calc_fee, self.find_nearest_office, self.make_checklist],
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=8),
+        )
+        response = client().models.generate_content(model=MODEL, contents=contents, config=config)
+        return (response.text or "").strip()
+
+
+# ---------- 2. Fact-checker agent ----------
+
+_EASTERN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+_MONEY = re.compile(r"(?:Rs\.?|PKR|روپے)\s*([\d,]+)|([\d,]+)\s*(?:/-|روپے|rupees|Rs)", re.I)
+
+
+def fee_figures(text: str) -> set[int]:
+    text = text.translate(_EASTERN_DIGITS)
+    found = set()
+    for a, b in _MONEY.findall(text):
+        digits = (a or b).replace(",", "")
+        if digits.isdigit():
+            found.add(int(digits))
+    return found
+
+
+class FactCheck(BaseModel):
+    supported: bool = Field(description="True only if every factual claim in the reply is backed by the knowledge base.")
+    issues: list[str] = Field(description="Each unsupported or wrong claim, in short English. Empty if none.")
+
+
+def fact_check(reply: str, service_ids: list[str]) -> dict:
+    """Returns {"status": "verified" | "confirm" | "none", "issues": [...]}."""
+    issues = [f"Fee Rs {n:,} is not in the knowledge base" for n in sorted(fee_figures(reply) - kb.known_fee_amounts(service_ids))]
+    services = [kb.get_service(i) for i in service_ids]
+    if not services:
+        return {"status": "confirm" if issues else "none", "issues": issues}
+    briefs = [kb.service_brief(s) | {"fees": s["fees"]} for s in services]
+    prompt = (f"Knowledge base entries:\n{briefs}\n\nAssistant reply to check:\n{reply}\n\n"
+              "Check every factual claim in the reply (documents, fees, days, steps, offices) against the entries. "
+              "Greetings, questions and advice to confirm at the office are not claims.")
+    result: FactCheck = client().models.generate_content(model=MODEL, contents=prompt, config=_json_config(FactCheck)).parsed
+    issues += result.issues
+    ok = result.supported and not issues and all(s["verified"] for s in services)
+    return {"status": "verified" if ok else "confirm", "issues": issues}
+
+
+# ---------- Voice in ----------
+
+class Transcript(BaseModel):
+    text: str = Field(description="Exactly what was said. Urdu in Urdu script, English in Latin letters. Empty if no speech.")
+    clear: bool = Field(description="False if the audio was silent, noise or too unclear to understand.")
+
+
+def transcribe(audio: bytes, mime_type: str) -> Transcript:
+    prompt = "Transcribe this voice message from a person in Pakistan. It may be Urdu, Punjabi-accented Urdu, Roman Urdu or English."
+    return client().models.generate_content(
+        model=MODEL, contents=[types.Part.from_bytes(data=audio, mime_type=mime_type), prompt],
+        config=_json_config(Transcript)).parsed
+
+
+# ---------- Document check (photo is read, never stored) ----------
+
+DocType = Literal["cnic", "crc", "birth_certificate", "passport", "fee_receipt", "utility_bill",
+                  "certificate", "photo", "other", "not_a_document"]
+
+
+class DocReading(BaseModel):
+    doc_type: DocType = Field(description="cnic = Pakistani national identity card (any version); crc = B-form / Child Registration Certificate.")
+    readable: bool = Field(description="False if blurry, dark, cut off or too small to read the type and dates.")
+    holder_name: str | None = Field(description="Name printed on the document, as written. Null if none.")
+    expiry_date: str | None = Field(description="Date of expiry as YYYY-MM-DD, null if the document has none or it can't be read.")
+
+
+def read_document(image: bytes, mime_type: str) -> DocReading:
+    prompt = ("Look at this photo of a Pakistani document. Identify its type, whether it is readable, the holder's name "
+              "and the expiry date. Do not judge whether it is genuine.")
+    return client().models.generate_content(
+        model=MODEL, contents=[types.Part.from_bytes(data=image, mime_type=mime_type), prompt],
+        config=_json_config(DocReading)).parsed
+
+
+def judge(item: dict, reading: DocReading, today: date | None = None) -> str:
+    """Decide the checklist status from what the photo shows.
+    have | expired_ok (expired but that's fine, e.g. renewal) | expired | wrong_type | unclear"""
+    today = today or date.today()
+    if not reading.readable:
+        return "unclear"
+    if reading.doc_type != item["doc_type"] and item["doc_type"] != "other":
+        return "wrong_type"
+    expired = False
+    if reading.expiry_date:
+        try:
+            expired = date.fromisoformat(reading.expiry_date) < today
+        except ValueError:
+            pass  # unreadable date: don't block the user on it
+    if expired:
+        return "expired_ok" if item.get("expiry_ok") else "expired"
+    return "have"
+
+
+# ---------- Voice out ----------
+
+def speak(text: str) -> bytes:
+    """WAV bytes (24 kHz mono) from Gemini TTS."""
+    interaction = client().interactions.create(
+        api_version="v1beta",
+        model=TTS_MODEL,
+        input=[{"type": "user_input", "content": [{
+            "type": "text", "text": text,
+            "annotations": [{"type": "speech_metadata", "style": "warm, calm and respectful; slow and clear, like a helpful neighbour"}],
+        }]}],
+        response_format={"type": "audio"},
+        generation_config={"speech_config": [{"voice": TTS_VOICE}]},
+    )
+    return base64.b64decode(interaction.output_audio.data)
