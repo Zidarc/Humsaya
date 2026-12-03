@@ -1,0 +1,392 @@
+{
+  "note": "Hand-checked knowledge base. Every fee and document comes from the linked official page. verified=false means we could not confirm it on an official page: the agent must say 'please confirm at the office'. Fees in PKR.",
+  "documents": {
+    "own_cnic": {
+      "name_en": "Your CNIC (original)",
+      "name_ur": "آپ کا شناختی کارڈ (اصل)",
+      "doc_type": "cnic",
+      "sample": "cnic",
+      "get_service": "cnic_new"
+    },
+    "old_cnic": {
+      "name_en": "Your old CNIC (original)",
+      "name_ur": "پرانا شناختی کارڈ (اصل)",
+      "doc_type": "cnic",
+      "sample": "cnic",
+      "expiry_ok": true,
+      "get_service": "cnic_renewal"
+    },
+    "parent_cnic": {
+      "name_en": "Father's or mother's CNIC (or a blood relative's)",
+      "name_ur": "والد یا والدہ کا شناختی کارڈ (یا کسی خونی رشتہ دار کا)",
+      "doc_type": "cnic",
+      "sample": "cnic",
+      "get_service": "cnic_new"
+    },
+    "father_cnic": {
+      "name_en": "Father's CNIC",
+      "name_ur": "والد کا شناختی کارڈ",
+      "doc_type": "cnic",
+      "sample": "cnic",
+      "get_service": "cnic_new"
+    },
+    "mother_cnic": {
+      "name_en": "Mother's CNIC",
+      "name_ur": "والدہ کا شناختی کارڈ",
+      "doc_type": "cnic",
+      "sample": "cnic",
+      "get_service": "cnic_new"
+    },
+    "birth_certificate": {
+      "name_en": "Computerised birth certificate (Union Council / Municipal Committee / Cantonment)",
+      "name_ur": "کمپیوٹرائزڈ پیدائش کا سرٹیفکیٹ (یونین کونسل)",
+      "doc_type": "birth_certificate",
+      "sample": "birth_certificate",
+      "get_service": "birth_certificate"
+    },
+    "child_crc": {
+      "name_en": "Child's B-form (CRC) or FRC (original)",
+      "name_ur": "بچے کا ب فارم (CRC) یا FRC (اصل)",
+      "doc_type": "crc",
+      "sample": "crc",
+      "get_service": "b_form"
+    },
+    "old_passport": {
+      "name_en": "Your previous passport (original)",
+      "name_ur": "پرانا پاسپورٹ (اصل)",
+      "doc_type": "passport",
+      "sample": "passport",
+      "expiry_ok": true
+    },
+    "fee_receipt": {
+      "name_en": "Fee payment proof (bank challan or e-payment PSID receipt)",
+      "name_ur": "فیس جمع کروانے کی رسید (بینک چالان یا PSID)",
+      "doc_type": "fee_receipt",
+      "sample": "fee_receipt"
+    },
+    "noc_employer": {
+      "name_en": "NOC from your department (government employees only)",
+      "name_ur": "محکمے کا NOC (صرف سرکاری ملازمین)",
+      "doc_type": "other",
+      "sample": "letter",
+      "optional": true
+    },
+    "photos": {
+      "name_en": "Recent photographs (as the office asks)",
+      "name_ur": "تازہ تصاویر (جتنی دفتر مانگے)",
+      "doc_type": "photo",
+      "sample": "photo",
+      "optional": true
+    },
+    "proof_of_residence": {
+      "name_en": "Proof of living in the district (e.g. utility bill or property papers)",
+      "name_ur": "ضلع میں رہائش کا ثبوت (مثلاً بجلی کا بل یا جائیداد کے کاغذ)",
+      "doc_type": "utility_bill",
+      "sample": "utility_bill"
+    },
+    "school_certificate": {
+      "name_en": "Matric certificate or school leaving certificate (if you have one)",
+      "name_ur": "میٹرک یا اسکول چھوڑنے کا سرٹیفکیٹ (اگر ہو)",
+      "doc_type": "certificate",
+      "sample": "certificate",
+      "optional": true
+    }
+  },
+  "services": [
+    {
+      "id": "cnic_renewal",
+      "name_en": "CNIC renewal",
+      "name_ur": "شناختی کارڈ کی تجدید",
+      "agency": "NADRA",
+      "aliases": ["cnic renew", "id card expire", "shanakhti card expire", "card ki tajdeed", "renewal", "شناختی کارڈ ختم", "تجدید"],
+      "summary_en": "Renew your CNIC at any time, and no later than one month after it expires.",
+      "summary_ur": "شناختی کارڈ کسی بھی وقت تجدید کروا سکتے ہیں، اور میعاد ختم ہونے کے ایک مہینے کے اندر ضرور کروا لیں۔",
+      "documents": [
+        {"id": "old_cnic", "why_en": "for renewal (an expired card is fine)", "why_ur": "تجدید کے لیے (میعاد ختم ہونا ٹھیک ہے)"}
+      ],
+      "fees": [
+        {"variant": "CNIC", "speed": "normal", "amount": 400, "days": 15},
+        {"variant": "CNIC", "speed": "urgent", "amount": 1150, "days": 12},
+        {"variant": "CNIC", "speed": "executive", "amount": 2150, "days": 6},
+        {"variant": "Smart CNIC", "speed": "normal", "amount": 750, "days": 31},
+        {"variant": "Smart CNIC", "speed": "urgent", "amount": 1500, "days": 23},
+        {"variant": "Smart CNIC", "speed": "executive", "amount": 2500, "days": 9}
+      ],
+      "steps_en": [
+        "Go to any NADRA Registration Centre with your old CNIC, or start in the Pak ID app.",
+        "Give your photo and fingerprints at the counter.",
+        "Pay the fee for the speed you choose and keep the receipt.",
+        "Collect the new card when the SMS arrives (delivery within Pakistan costs Rs 165 if you choose it)."
+      ],
+      "steps_ur": [
+        "پرانا شناختی کارڈ لے کر کسی بھی نادرا رجسٹریشن سینٹر جائیں، یا Pak ID ایپ سے شروع کریں۔",
+        "کاؤنٹر پر تصویر اور انگلیوں کے نشان دیں۔",
+        "جو رفتار چنیں اس کی فیس دیں اور رسید سنبھال کر رکھیں۔",
+        "SMS آنے پر نیا کارڈ لے لیں (گھر پر منگوانے کے Rs 165 الگ ہیں)۔"
+      ],
+      "office": {"kind": "nadra", "query": "NADRA Registration Centre"},
+      "sources": [
+        {"title": "NADRA: CNIC (Renew)", "url": "https://www.nadra.gov.pk/identityDocument/cnic?tab=nic&action=renew"},
+        {"title": "NADRA: Fee Structure", "url": "https://www.nadra.gov.pk/feeStructure"}
+      ],
+      "verified": true,
+      "last_verified": "2026-12-04"
+    },
+    {
+      "id": "cnic_new",
+      "name_en": "New CNIC (first time, age 18+)",
+      "name_ur": "نیا شناختی کارڈ (پہلی بار، 18 سال سے زیادہ)",
+      "agency": "NADRA",
+      "aliases": ["new cnic", "pehla shanakhti card", "18 saal", "naya card", "first id card", "نیا شناختی کارڈ"],
+      "summary_en": "For citizens aged 18 or more who have never had a CNIC, or who have a B-form (CRC) or Juvenile Card.",
+      "summary_ur": "18 سال یا زیادہ عمر کے شہری جن کا پہلے کبھی شناختی کارڈ نہیں بنا، یا جن کے پاس ب فارم یا جووینائل کارڈ ہے۔",
+      "documents": [
+        {"id": "birth_certificate", "why_en": "proof of birth (or a citizenship certificate)", "why_ur": "پیدائش کا ثبوت (یا شہریت کا سرٹیفکیٹ)"},
+        {"id": "parent_cnic", "why_en": "the parent or relative also comes for fingerprint verification", "why_ur": "والدین یا رشتہ دار کو بھی انگلیوں کی تصدیق کے لیے ساتھ آنا ہوگا"}
+      ],
+      "fees": [
+        {"variant": "CNIC", "speed": "normal", "amount": 0, "days": 15},
+        {"variant": "CNIC", "speed": "urgent", "amount": 1150, "days": 12},
+        {"variant": "CNIC", "speed": "executive", "amount": 2150, "days": 6},
+        {"variant": "Smart CNIC", "speed": "normal", "amount": 750, "days": 31},
+        {"variant": "Smart CNIC", "speed": "urgent", "amount": 1500, "days": 23},
+        {"variant": "Smart CNIC", "speed": "executive", "amount": 2500, "days": 9}
+      ],
+      "steps_en": [
+        "Go to a NADRA Registration Centre with your birth certificate and a parent or blood relative who has a CNIC.",
+        "The relative verifies you with their fingerprints at the counter.",
+        "Give your photo and fingerprints. A normal first CNIC is free.",
+        "Collect the card when the SMS arrives."
+      ],
+      "steps_ur": [
+        "پیدائش کا سرٹیفکیٹ اور شناختی کارڈ والے والدین یا خونی رشتہ دار کو ساتھ لے کر نادرا سینٹر جائیں۔",
+        "رشتہ دار کاؤنٹر پر انگلیوں کے نشان سے آپ کی تصدیق کرے گا۔",
+        "اپنی تصویر اور انگلیوں کے نشان دیں۔ نارمل پہلا شناختی کارڈ مفت ہے۔",
+        "SMS آنے پر کارڈ لے لیں۔"
+      ],
+      "office": {"kind": "nadra", "query": "NADRA Registration Centre"},
+      "sources": [
+        {"title": "NADRA: CNIC (Apply for New)", "url": "https://www.nadra.gov.pk/identityDocument/cnic?tab=nic&action=new"},
+        {"title": "NADRA: Fee Structure", "url": "https://www.nadra.gov.pk/feeStructure"}
+      ],
+      "verified": true,
+      "last_verified": "2026-12-04"
+    },
+    {
+      "id": "b_form",
+      "name_en": "B-form (Child Registration Certificate, CRC)",
+      "name_ur": "ب فارم (بچوں کا رجسٹریشن سرٹیفکیٹ)",
+      "agency": "NADRA",
+      "aliases": ["b form", "bay form", "b-form", "crc", "child registration", "bachon ka form", "ب فارم", "بے فارم"],
+      "summary_en": "Registers a child under 18 with NADRA. Needed for a child's passport and school admissions.",
+      "summary_ur": "18 سال سے کم بچے کا نادرا میں اندراج۔ بچے کے پاسپورٹ اور داخلوں کے لیے چاہیے۔",
+      "documents": [
+        {"id": "birth_certificate", "why_en": "the child's computerised birth certificate", "why_ur": "بچے کا کمپیوٹرائزڈ پیدائش کا سرٹیفکیٹ"},
+        {"id": "father_cnic", "why_en": "a parent (or a court-appointed guardian) applies", "why_ur": "والدین میں سے کوئی ایک (یا عدالتی سرپرست) درخواست دیتا ہے"},
+        {"id": "mother_cnic", "why_en": "the mother's record is linked to the child", "why_ur": "بچے کے ریکارڈ میں والدہ کا اندراج ہوتا ہے", "optional": true}
+      ],
+      "fees": [
+        {"variant": "CRC", "speed": "normal", "amount": 50, "days": 7},
+        {"variant": "CRC", "speed": "executive", "amount": 500, "days": 1}
+      ],
+      "steps_en": [
+        "Get the child's computerised birth certificate from the Union Council first, if you don't have it.",
+        "Go to a NADRA Registration Centre. A child older than 3 must come along.",
+        "Either parent (or a legal guardian with a guardianship certificate) can apply.",
+        "Pay the fee and collect the B-form."
+      ],
+      "steps_ur": [
+        "اگر نہیں ہے تو پہلے یونین کونسل سے بچے کا کمپیوٹرائزڈ پیدائش کا سرٹیفکیٹ بنوائیں۔",
+        "نادرا سینٹر جائیں۔ 3 سال سے بڑے بچے کو ساتھ لے جانا ضروری ہے۔",
+        "والدین میں سے کوئی بھی ایک (یا سرپرستی سرٹیفکیٹ والا سرپرست) درخواست دے سکتا ہے۔",
+        "فیس دیں اور ب فارم لے لیں۔"
+      ],
+      "office": {"kind": "nadra", "query": "NADRA Registration Centre"},
+      "sources": [
+        {"title": "NADRA: Juvenile Card / CRC", "url": "https://www.nadra.gov.pk/identityDocument/juvenile?action=new"},
+        {"title": "NADRA: Fee Structure", "url": "https://www.nadra.gov.pk/feeStructure"}
+      ],
+      "verified": true,
+      "last_verified": "2026-12-04"
+    },
+    {
+      "id": "passport_new",
+      "name_en": "Passport (new or renewal, adult)",
+      "name_ur": "پاسپورٹ (نیا یا تجدید، بالغ)",
+      "agency": "DGI&P",
+      "aliases": ["passport", "pasport", "e-passport", "passport renewal", "passport banwana", "پاسپورٹ"],
+      "summary_en": "Ordinary e-Passport for adults. Apply at any passport office in Pakistan, whatever the address on your CNIC.",
+      "summary_ur": "بالغ افراد کا عام ای پاسپورٹ۔ پاکستان کے کسی بھی پاسپورٹ دفتر میں درخواست دے سکتے ہیں، شناختی کارڈ پر پتا کچھ بھی ہو۔",
+      "documents": [
+        {"id": "own_cnic", "why_en": "valid original CNIC with a photocopy", "why_ur": "اصل اور کارآمد شناختی کارڈ، ایک فوٹو کاپی کے ساتھ"},
+        {"id": "fee_receipt", "why_en": "proof that the fee is paid", "why_ur": "فیس جمع ہونے کا ثبوت"},
+        {"id": "old_passport", "why_en": "only if you had a passport before, with a photocopy", "why_ur": "صرف اگر پہلے پاسپورٹ بنا تھا، فوٹو کاپی کے ساتھ", "optional": true},
+        {"id": "noc_employer", "why_en": "only for government / semi-government employees", "why_ur": "صرف سرکاری / نیم سرکاری ملازمین کے لیے", "optional": true}
+      ],
+      "fees": [
+        {"variant": "36 pages, 5 years", "speed": "normal", "amount": 9000, "days": 14},
+        {"variant": "36 pages, 5 years", "speed": "urgent", "amount": 15000, "days": 5},
+        {"variant": "36 pages, 10 years", "speed": "normal", "amount": 13500, "days": 14},
+        {"variant": "36 pages, 10 years", "speed": "urgent", "amount": 22500, "days": 5},
+        {"variant": "72 pages, 5 years", "speed": "normal", "amount": 16500, "days": 14},
+        {"variant": "72 pages, 5 years", "speed": "urgent", "amount": 27000, "days": 5},
+        {"variant": "72 pages, 10 years", "speed": "normal", "amount": 24750, "days": 14},
+        {"variant": "72 pages, 10 years", "speed": "urgent", "amount": 40500, "days": 5}
+      ],
+      "steps_en": [
+        "Pay the fee at the bank (challan) or online (PSID) and keep the proof.",
+        "Go to any passport office with your original CNIC and a photocopy.",
+        "Photo, fingerprints and data entry at the counter, then a short interview.",
+        "Delivery: about 14 working days normal, 5 urgent (courier time is extra)."
+      ],
+      "steps_ur": [
+        "بینک چالان یا آن لائن (PSID) سے فیس جمع کروائیں اور رسید رکھیں۔",
+        "اصل شناختی کارڈ اور فوٹو کاپی لے کر کسی بھی پاسپورٹ دفتر جائیں۔",
+        "کاؤنٹر پر تصویر، انگلیوں کے نشان اور اندراج، پھر مختصر انٹرویو۔",
+        "نارمل میں تقریباً 14 کام کے دن، ارجنٹ میں 5 (کورئیر کا وقت الگ)۔"
+      ],
+      "office": {"kind": "passport", "query": "Regional Passport Office"},
+      "sources": [
+        {"title": "DGI&P: Ordinary Passport (documents, e-Passport fee, timelines)", "url": "https://dgip.gov.pk/passport/ordinary-passport.php"}
+      ],
+      "verified": true,
+      "last_verified": "2026-12-04"
+    },
+    {
+      "id": "passport_child",
+      "name_en": "Passport for a child (under 18)",
+      "name_ur": "بچے کا پاسپورٹ (18 سال سے کم)",
+      "agency": "DGI&P",
+      "aliases": ["child passport", "bachay ka passport", "minor passport", "بچے کا پاسپورٹ"],
+      "summary_en": "Children under 15 get a 5-year passport only. A parent or legal guardian must come with the child.",
+      "summary_ur": "15 سال سے کم بچوں کو صرف 5 سال کا پاسپورٹ ملتا ہے۔ والدین یا قانونی سرپرست کا ساتھ آنا ضروری ہے۔",
+      "documents": [
+        {"id": "child_crc", "why_en": "the child's B-form (CRC) or FRC, with a photocopy. Age 10+: an updated CRC with fingerprints and photo, or a Juvenile Card", "why_ur": "بچے کا ب فارم یا FRC، فوٹو کاپی کے ساتھ۔ 10 سال سے بڑے بچے: تصویر اور انگلیوں کے نشان والا نیا ب فارم یا جووینائل کارڈ"},
+        {"id": "father_cnic", "why_en": "original valid CNIC of the father, with a photocopy", "why_ur": "والد کا اصل کارآمد شناختی کارڈ، فوٹو کاپی کے ساتھ"},
+        {"id": "mother_cnic", "why_en": "original valid CNIC of the mother, with a photocopy", "why_ur": "والدہ کا اصل کارآمد شناختی کارڈ، فوٹو کاپی کے ساتھ"},
+        {"id": "fee_receipt", "why_en": "proof that the fee is paid", "why_ur": "فیس جمع ہونے کا ثبوت"}
+      ],
+      "fees": [
+        {"variant": "36 pages, 5 years", "speed": "normal", "amount": 9000, "days": 14},
+        {"variant": "36 pages, 5 years", "speed": "urgent", "amount": 15000, "days": 5},
+        {"variant": "72 pages, 5 years", "speed": "normal", "amount": 16500, "days": 14},
+        {"variant": "72 pages, 5 years", "speed": "urgent", "amount": 27000, "days": 5}
+      ],
+      "steps_en": [
+        "Make sure the child has a B-form (CRC). If not, get that first from NADRA.",
+        "Pay the fee at the bank or online (PSID).",
+        "Go to a passport office with the child and either parent, carrying both parents' CNICs.",
+        "If a parent has died, bring the death certificate; if separated, bring the custody papers."
+      ],
+      "steps_ur": [
+        "دیکھ لیں کہ بچے کا ب فارم بنا ہوا ہے۔ نہیں تو پہلے نادرا سے بنوائیں۔",
+        "بینک یا آن لائن (PSID) سے فیس جمع کروائیں۔",
+        "بچے اور والدین میں سے کسی ایک کے ساتھ پاسپورٹ دفتر جائیں، دونوں کے شناختی کارڈ ساتھ لے جائیں۔",
+        "اگر والد یا والدہ وفات پا چکے ہوں تو ڈیتھ سرٹیفکیٹ، علیحدگی کی صورت میں عدالت کے کاغذ لے جائیں۔"
+      ],
+      "office": {"kind": "passport", "query": "Regional Passport Office"},
+      "sources": [
+        {"title": "DGI&P: Ordinary Passport (minors)", "url": "https://dgip.gov.pk/passport/ordinary-passport.php"}
+      ],
+      "verified": true,
+      "last_verified": "2026-12-04"
+    },
+    {
+      "id": "birth_certificate",
+      "name_en": "Birth certificate (Union Council)",
+      "name_ur": "پیدائش کا سرٹیفکیٹ (یونین کونسل)",
+      "agency": "Union Council / Local Government",
+      "aliases": ["birth certificate", "paidaish ka certificate", "union council", "پیدائش کا سرٹیفکیٹ", "برتھ سرٹیفکیٹ"],
+      "summary_en": "The computerised birth certificate comes from the Union Council (or Municipal Committee / Cantonment) where the birth is registered. NADRA needs it for a B-form and a first CNIC.",
+      "summary_ur": "کمپیوٹرائزڈ پیدائش کا سرٹیفکیٹ اسی یونین کونسل (یا میونسپل کمیٹی / کنٹونمنٹ) سے ملتا ہے جہاں پیدائش درج ہو۔ ب فارم اور پہلے شناختی کارڈ کے لیے نادرا یہ مانگتا ہے۔",
+      "documents": [
+        {"id": "father_cnic", "why_en": "the parent registering the birth", "why_ur": "پیدائش درج کروانے والے والدین"},
+        {"id": "mother_cnic", "why_en": "mother's details on the certificate", "why_ur": "سرٹیفکیٹ پر والدہ کا اندراج"}
+      ],
+      "fees": [],
+      "fee_note_en": "The fee differs by Union Council and by how late the birth is registered. Ask at your Union Council.",
+      "fee_note_ur": "فیس ہر یونین کونسل میں اور دیر سے اندراج پر مختلف ہوتی ہے۔ اپنی یونین کونسل سے پوچھ لیں۔",
+      "steps_en": [
+        "Go to the Union Council of the area where the child was born.",
+        "Fill the birth registration form; bring the hospital birth slip if you have one.",
+        "Ask for the computerised certificate (NADRA only accepts the computerised one)."
+      ],
+      "steps_ur": [
+        "جس علاقے میں بچہ پیدا ہوا وہاں کی یونین کونسل جائیں۔",
+        "پیدائش کے اندراج کا فارم بھریں؛ ہسپتال کی پیدائش کی پرچی ہو تو ساتھ لے جائیں۔",
+        "کمپیوٹرائزڈ سرٹیفکیٹ مانگیں (نادرا صرف کمپیوٹرائزڈ مانتا ہے)۔"
+      ],
+      "office": {"kind": "union_council", "query": "Union Council office"},
+      "sources": [
+        {"title": "NADRA: CRC requirements (computerised birth certificate from UC)", "url": "https://www.nadra.gov.pk/identityDocument/juvenile?action=new"}
+      ],
+      "verified": false,
+      "last_verified": null
+    },
+    {
+      "id": "domicile",
+      "name_en": "Domicile certificate",
+      "name_ur": "ڈومیسائل سرٹیفکیٹ",
+      "agency": "District administration (Deputy Commissioner office)",
+      "aliases": ["domicile", "domisile", "ڈومیسائل"],
+      "summary_en": "Issued by your district's Deputy Commissioner / district office. Rules and fees differ by province.",
+      "summary_ur": "آپ کے ضلع کے ڈپٹی کمشنر / ضلعی دفتر سے بنتا ہے۔ قواعد اور فیس ہر صوبے میں مختلف ہیں۔",
+      "documents": [
+        {"id": "own_cnic", "why_en": "your CNIC (or B-form for under 18)", "why_ur": "آپ کا شناختی کارڈ (18 سے کم ہوں تو ب فارم)"},
+        {"id": "father_cnic", "why_en": "father's CNIC", "why_ur": "والد کا شناختی کارڈ"},
+        {"id": "proof_of_residence", "why_en": "proof that you live in the district", "why_ur": "ضلع میں رہائش کا ثبوت"},
+        {"id": "school_certificate", "why_en": "often asked for", "why_ur": "اکثر مانگا جاتا ہے", "optional": true}
+      ],
+      "fees": [],
+      "fee_note_en": "Fees and extra papers differ by province and district. Ask at the district office.",
+      "fee_note_ur": "فیس اور اضافی کاغذ ہر صوبے اور ضلع میں مختلف ہیں۔ ضلعی دفتر سے پوچھ لیں۔",
+      "steps_en": [
+        "Go to the Deputy Commissioner's office (or the e-Khidmat / service centre) of your district.",
+        "Get the domicile form and fill it in; some districts ask for attestation.",
+        "Submit with copies of the papers and collect the certificate on the given date."
+      ],
+      "steps_ur": [
+        "اپنے ضلع کے ڈپٹی کمشنر دفتر (یا ای خدمت / سروس سینٹر) جائیں۔",
+        "ڈومیسائل فارم لے کر بھریں؛ کچھ اضلاع تصدیق (attestation) مانگتے ہیں۔",
+        "کاغذات کی کاپیاں جمع کروائیں اور دی گئی تاریخ پر سرٹیفکیٹ لے لیں۔"
+      ],
+      "office": {"kind": "district", "query": "Deputy Commissioner office domicile"},
+      "sources": [
+        {"title": "Pakistan National Portal", "url": "https://pakistan.gov.pk/"},
+        {"title": "Punjab e-Khidmat Markaz", "url": "https://ekhidmatmarkaz.punjab.gov.pk/"}
+      ],
+      "verified": false,
+      "last_verified": null
+    },
+    {
+      "id": "bisp_eligibility",
+      "name_en": "BISP (Benazir Income Support) eligibility check",
+      "name_ur": "بی آئی ایس پی (بینظیر انکم سپورٹ) اہلیت چیک",
+      "agency": "BISP",
+      "aliases": ["bisp", "benazir", "8171", "kafaalat", "imdad", "بینظیر", "احساس"],
+      "summary_en": "Check eligibility with the CNIC number on the official 8171 portal. It is free. Nobody should charge you or ask for a PIN.",
+      "summary_ur": "سرکاری 8171 پورٹل پر شناختی کارڈ نمبر سے اہلیت چیک کریں۔ یہ مفت ہے۔ کوئی پیسے یا PIN مانگے تو نہ دیں۔",
+      "documents": [
+        {"id": "own_cnic", "why_en": "the woman applicant's CNIC", "why_ur": "درخواست دینے والی خاتون کا شناختی کارڈ"}
+      ],
+      "fees": [{"variant": "Eligibility check", "speed": "normal", "amount": 0, "days": 0}],
+      "steps_en": [
+        "Open 8171.bisp.gov.pk and enter the CNIC number to check status.",
+        "If you are not registered, visit a BISP NSER registration centre / tehsil office with the CNIC.",
+        "Only trust messages from 8171. BISP never asks for money."
+      ],
+      "steps_ur": [
+        "8171.bisp.gov.pk کھولیں اور شناختی کارڈ نمبر ڈال کر حیثیت دیکھیں۔",
+        "اگر اندراج نہیں ہوا تو شناختی کارڈ لے کر بی آئی ایس پی کے رجسٹریشن سینٹر / تحصیل دفتر جائیں۔",
+        "صرف 8171 سے آنے والے پیغام پر یقین کریں۔ بی آئی ایس پی کبھی پیسے نہیں مانگتا۔"
+      ],
+      "office": {"kind": "bisp", "query": "BISP tehsil office"},
+      "sources": [
+        {"title": "BISP 8171 eligibility portal", "url": "https://8171.bisp.gov.pk/"},
+        {"title": "BISP", "url": "https://bisp.gov.pk/"}
+      ],
+      "verified": false,
+      "last_verified": null
+    }
+  ]
+}
