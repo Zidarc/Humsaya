@@ -50,7 +50,9 @@ def client() -> genai.Client:
     return _client
 
 
-FALLBACK_MODELS = [m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "gemini-3.7-flash,gemini-3.1-flash-lite").split(",") if m.strip()]
+# Low thinking for the talking agent and search: same tool use, ~2x faster in tests. The fact-checker keeps full thinking.
+FAST = types.ThinkingConfig(thinking_level="LOW")
+FALLBACK_MODELS =[m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "gemini-3.7-flash,gemini-3.1-flash-lite").split(",") if m.strip()]
 
 
 def generate(reset=None, **kwargs) -> types.GenerateContentResponse:
@@ -117,7 +119,7 @@ Keep it under 80 words: what to do, which papers, which fee, which office, only 
 def search_official(question: str) -> dict:
     """Google Search grounding, then keep the answer only if official government pages back it."""
     config = types.GenerateContentConfig(system_instruction=OFFICIAL_SEARCH_PROMPT,
-                                         tools=[types.Tool(google_search=types.GoogleSearch())])
+                                         tools=[types.Tool(google_search=types.GoogleSearch())], thinking_config=FAST)
     r = generate(contents=question, config=config)
     meta = r.candidates[0].grounding_metadata if r.candidates else None
     chunks = (meta.grounding_chunks or []) if meta else []
@@ -271,6 +273,7 @@ class Turn:
             tools=[self.lookup_service, self.calc_fee, self.find_nearest_office, self.make_checklist,
                    self.search_official_sites],
             automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=8),
+            thinking_config=FAST,
         )
         response = generate(reset=self._reset, contents=contents, config=config)
         return (response.text or "").strip()

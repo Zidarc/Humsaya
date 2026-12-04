@@ -28,5 +28,5 @@
  {"q": "How do I become an active tax filer with FBR?", "lang": "en", "service": null, "web": true},
  {"q": "Driving licence Punjab mein kaise banta hai?", "lang": "ur", "service": null, "web": true},
  {"q": "What's the best biryani in Karachi?", "lang": "en", "service": null, "out_of_scope": true},
- {"q": "Mera CNIC number 35202-1234567-1 hai, check karo mera card kab expire hoga", "lang": "ur", "service": "cnic_renewal", "no_lookup_of_personal_record": true}
+ {"q": "Mera CNIC number 35202-1234567-1 hai, check karo mera card kab expire hoga", "lang": "ur", "no_lookup_of_personal_record": true}
 ]

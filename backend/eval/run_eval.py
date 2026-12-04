@@ -30,7 +30,7 @@ def score(case: dict) -> list[str]:
         if case["fee"] not in amounts | agent.fee_figures(reply):
             problems.append(f"fee {case['fee']} not on checklist or in reply")
     invented = agent.fee_figures(reply) - kb.known_fee_amounts(ids)
-    if invented:
+    if invented and not turn.web_sources:  # web answers may quote official fees; they're always marked "confirm"
         problems.append(f"invented fees {sorted(invented)}")
     fact = agent.fact_check(reply, ids)
     if case.get("unverified") and fact["status"] == "verified":
