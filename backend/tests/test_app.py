@@ -111,6 +111,7 @@ def _reading(**kw):
     ({"doc_type": "cnic"}, _reading(), "have"),
     ({"doc_type": "cnic"}, _reading(readable=False), "unclear"),
     ({"doc_type": "cnic"}, _reading(doc_type="crc"), "wrong_type"),
+    ({"doc_type": "cnic"}, _reading(doc_type="not_a_document", readable=False), "wrong_type"),
     ({"doc_type": "cnic"}, _reading(expiry_date="2020-01-01"), "expired"),
     ({"doc_type": "cnic", "expiry_ok": True}, _reading(expiry_date="2020-01-01"), "expired_ok"),
     ({"doc_type": "cnic"}, _reading(expiry_date="garbled"), "have"),
@@ -300,3 +301,12 @@ def test_other_ai_errors_do_not_fall_back(monkeypatch):
     monkeypatch.setattr(agent, "client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=gen)))
     with pytest.raises(agent.errors.ClientError):
         agent.generate(contents="x")
+
+
+def test_failed_web_search_shows_on_card(monkeypatch):
+    def boom(q):
+        raise agent.errors.ServerError(503, {"error": {"message": "busy"}})
+    monkeypatch.setattr(agent, "search_official", boom)
+    turn = agent.Turn("en", None)
+    assert turn.search_official_sites("filer?")["found"] is False
+    assert turn.trace[-1]["tool"] == "search_official_sites" and turn.trace[-1]["ok"] is False

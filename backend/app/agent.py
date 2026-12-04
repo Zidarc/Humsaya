@@ -79,7 +79,7 @@ prepare for a government office visit: which papers to bring, the fee, and where
 You are NOT a government service and never say or imply that you are.
 
 Rules:
-- Reply in {language}. {script_rule} Always use "aap", never "tum".
+- Reply in {language}. {script_rule}
 - Your reply is spoken aloud: 1 to 3 short sentences, one instruction at a time, no lists, no markdown, no links.
 - Facts (documents, fees, days, steps, offices) may ONLY come from your tools. Never use your own memory for them.
   Before answering about any task, call lookup_service. If it returns nothing, call search_official_sites with the
@@ -96,7 +96,7 @@ Rules:
 """
 
 LANG = {
-    "ur": ("Urdu", "Write in Urdu script (Nastaliq). Keep agency names like NADRA in Latin letters."),
+    "ur": ("Urdu", "Write in Urdu script (Nastaliq). Keep agency names like NADRA in Latin letters. Always use \"aap\", never \"tum\"."),
     "en": ("simple English", "Write in plain English for someone who reads slowly."),
 }
 
@@ -192,7 +192,8 @@ class Turn:
         label = hits[0]["name_ur" if self.lang == "ur" else "name_en"] if hits else query
         self._log("lookup_service", {"query": query}, bool(hits), label)
         if not hits:
-            return {"results": [], "available_tasks": [s["name_en"] for s in kb.services()]}
+            return {"results": [], "next_step": "Not in the knowledge base. Call search_official_sites with the question now.",
+                    "available_tasks": [s["name_en"] for s in kb.services()]}
         return {"results": [kb.service_brief(h) for h in hits]}
 
     def calc_fee(self, service_id: str, speed: str, variant: str = "") -> dict:
@@ -245,7 +246,11 @@ class Turn:
         Args:
             question: The user's full question in English.
         """
-        result = search_official(question)
+        try:
+            result = search_official(question)
+        except errors.APIError as exc:  # show the failed search on its card; the model then says it couldn't check
+            log.warning("official search failed: %s", exc.code)
+            result = {"found": False, "error": "search is unavailable right now"}
         self.web_sources += [s for s in result.get("sources", []) if s not in self.web_sources]
         self._log("search_official_sites", {"question": question}, result["found"])
         return result
@@ -295,7 +300,9 @@ def fact_check(reply: str, service_ids: list[str]) -> dict:
     briefs = [kb.service_brief(s) | {"fees": s["fees"]} for s in services]
     prompt = (f"Knowledge base entries:\n{briefs}\n\nAssistant reply to check:\n{reply}\n\n"
               "Check every factual claim in the reply (documents, fees, days, steps, offices) against the entries. "
-              "Greetings, questions and advice to confirm at the office are not claims.")
+              "Greetings, questions and advice to confirm at the office are not claims. Nor are mentions of the app's own "
+              "screen (the checklist, its sample pictures, the photo check). A count of required papers may leave out "
+              "optional ones (those that only apply in some cases).")
     result: FactCheck = generate(contents=prompt, config=_json_config(FactCheck)).parsed
     issues += result.issues
     ok = result.supported and not issues and all(s["verified"] for s in services)
@@ -341,6 +348,8 @@ def judge(item: dict, reading: DocReading, today: date | None = None) -> str:
     """Decide the checklist status from what the photo shows.
     have | expired_ok (expired but that's fine, e.g. renewal) | expired | wrong_type | unclear"""
     today = today or date.today()
+    if reading.doc_type == "not_a_document":  # a clear photo of the wrong thing is "wrong paper", not "retake"
+        return "wrong_type"
     if not reading.readable:
         return "unclear"
     if reading.doc_type != item["doc_type"] and item["doc_type"] != "other":
