@@ -182,6 +182,13 @@ export function useLang() {
   return { lang, setLang, t, pick }
 }
 
+/** Which script a piece of text is mostly in (by letters, so an Urdu comma in an English address doesn't count). */
+export function scriptLang(text: string): Lang {
+  const urdu = (text.match(/[ء-يٰ-ۓ]/g) ?? []).length
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length
+  return urdu > latin ? 'ur' : 'en'
+}
+
 export const formatRs = (n: number) => `Rs ${n.toLocaleString('en-US')}`
 
 export function formatDate(iso: string | null, lang: Lang) {

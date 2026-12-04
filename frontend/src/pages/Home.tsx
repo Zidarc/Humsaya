@@ -9,7 +9,7 @@ import { Avatar, type Mood } from '../components/Avatar'
 import { CaseView, shrink } from '../components/CaseView'
 import { Smudge } from '../components/Smudge'
 import { FactCheckBadge, Notice, SourceLine, TopBar } from '../components/ui'
-import { formatDate, formatRs, useLang, type Key } from '../i18n'
+import { formatDate, formatRs, scriptLang, useLang, type Key } from '../i18n'
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking'
 type Entry = { role: 'user' | 'agent'; text: string; image?: string; trace?: ToolCall[]; fact?: FactCheck; sources?: Source[]; details?: Details }
@@ -515,7 +515,7 @@ function ToolTrace({ trace, open }: { trace: ToolCall[]; open: boolean }) {
 }
 
 /** Script of a piece of text, whatever the page language: Urdu gets Nastaliq + RTL + tall lines, English/Roman Urdu the Latin font + LTR. */
-const scriptOf = (text: string) => (/[\u0600-\u06FF]/.test(text) ? { lang: 'ur', dir: 'rtl' } : { lang: 'en', dir: 'ltr' })
+const scriptOf = (text: string) => (scriptLang(text) === 'ur' ? { lang: 'ur', dir: 'rtl' } : { lang: 'en', dir: 'ltr' })
 
 function Text({ text }: { text: string }) {
   return <span {...scriptOf(text)} className="min-w-0">{text}</span>

@@ -2,7 +2,7 @@ import { Banknote, Camera, CheckCircle2, ChevronDown, Circle, Clock, Copy, FileT
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, type Case, type Item, type Place, type ServiceBrief, type Status } from '../api'
 import { speak } from '../audio'
-import { formatRs, useLang } from '../i18n'
+import { formatRs, scriptLang, useLang } from '../i18n'
 import { SampleDrawing, SampleImage } from './SampleImage'
 import { Card, FactCheckBadge, Notice, SourceLine, StatusBadge } from './ui'
 
@@ -211,11 +211,16 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
   const [busy, setBusy] = useState(false)
   const [denied, setDenied] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [last, setLast] = useState<{ loc: { lat: number; lng: number } | null; city: string } | null>(null)
 
   const load = async (loc: { lat: number; lng: number } | null, city = '') => {
+    setLast({ loc, city })
     setBusy(true); setFailed(false)
     try { setFound(await api.office(serviceId, loc, city, lang)) } catch { setFailed(true) } finally { setBusy(false) }
   }
+  // Language switched: ask Google again so names, addresses and hours come back in that language.
+  useEffect(() => { if (last) void load(last.loc, last.city) }, [lang]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const byLocation = () => {
     if (!('geolocation' in navigator)) return setDenied(true)
     setBusy(true)
@@ -269,9 +274,6 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
   )
 }
 
-/** Latin-script names and addresses get the Latin font and line height, even on the Urdu page. */
-const scriptLang = (text: string) => (/[؀-ۿ]/.test(text) ? 'ur' : 'en')
-
 /** One real office: open or closed now, today's hours, distance, and Directions / Call. */
 function PlaceRow({ place: p }: { place: Place }) {
   const { t } = useLang()
@@ -287,7 +289,7 @@ function PlaceRow({ place: p }: { place: Place }) {
         )}
         {p.km !== null && <span className="t-sm text-muted"><span className="num">{p.km}</span> {t('kmAway')}</span>}
       </div>
-      {p.address && <p lang={scriptLang(p.address)} className="t-sm text-muted"><bdi>{p.address}</bdi></p>}
+      {p.address && <p lang={scriptLang(p.address)} dir="auto" className="t-sm text-muted [&:lang(ur)]:leading-7">{p.address}</p>}
       {today && <p className="t-sm"><span className="font-bold">{t('today')}:</span> <bdi>{today.replace(/^[^:]+:\s*/, '')}</bdi></p>}
       <div className="flex flex-wrap gap-2 mt-1">
         {p.maps_url && (
