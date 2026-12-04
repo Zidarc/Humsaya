@@ -260,7 +260,7 @@ export default function Home() {
           {(phase === 'listening' || voicePending) && (
             <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink-soft border-2 border-dashed border-pink text-ink px-4 py-2 t-base inline-flex items-center gap-2" aria-live="polite">
               <Mic className="w-5 h-5 text-pink-deep shrink-0" aria-hidden />
-              {live ? <Text text={live} /> : <span className="dots text-pink-deep" aria-label={t('listening')}><span /> <span /> <span /></span>}
+              {live ? <span lang={scriptOf(live).lang} className="t-base"><Text text={live} /></span> : <span className="dots text-pink-deep" aria-label={t('listening')}><span /> <span /> <span /></span>}
             </p>
           )}
           {phase === 'thinking' && (
@@ -386,7 +386,7 @@ function TextForm({ onSend, disabled }: { onSend: (text: string) => void; disabl
     <form onSubmit={submit} className="flex gap-2 w-full">
       <label className="sr-only" htmlFor="ask-text">{t('typePlaceholder')}</label>
       <input id="ask-text" value={text} onChange={e => setText(e.target.value)} placeholder={t('typePlaceholder')} autoFocus
-        className="flex-1 min-h-12 px-4 rounded-full border border-line bg-surface text-ink t-base placeholder:text-muted" />
+        className="flex-1 min-w-0 min-h-12 px-4 rounded-full border border-line bg-surface text-ink t-base placeholder:text-muted" />
       <button type="submit" disabled={disabled || !text.trim()} aria-label={t('send')}
         className="min-h-12 min-w-12 rounded-full bg-accent-bright text-ink grid place-items-center disabled:bg-night-2 disabled:text-on-night-muted">
         <Send className="w-5 h-5 rtl:-scale-x-100" aria-hidden />
@@ -429,17 +429,18 @@ function ToolTrace({ trace, open }: { trace: ToolCall[]; open: boolean }) {
   )
 }
 
-/** Text in its own script: Urdu gets Nastaliq + RTL, English gets the Latin font + LTR, whatever the page language. */
+/** Script of a piece of text, whatever the page language: Urdu gets Nastaliq + RTL + tall lines, English/Roman Urdu the Latin font + LTR. */
+const scriptOf = (text: string) => (/[\u0600-\u06FF]/.test(text) ? { lang: 'ur', dir: 'rtl' } : { lang: 'en', dir: 'ltr' })
+
 function Text({ text }: { text: string }) {
-  const ur = /[\u0600-\u06FF]/.test(text)
-  return <span lang={ur ? 'ur' : 'en'} dir={ur ? 'rtl' : 'ltr'} className="min-w-0">{text}</span>
+  return <span {...scriptOf(text)} className="min-w-0">{text}</span>
 }
 
 function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
   const { lang, t } = useLang()
   if (entry.role === 'user') {
     return (
-      <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink text-ink px-4 py-2 t-base shadow-[0_4px_14px_rgb(184_50_111/.18)]">
+      <p lang={scriptOf(entry.text).lang} className="fade-up self-end max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink text-ink px-4 py-2 t-base shadow-[0_4px_14px_rgb(184_50_111/.18)]">
         <Text text={entry.text} />
       </p>
     )
@@ -448,7 +449,7 @@ function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
     <div className="fade-up self-start max-w-[92%] flex gap-2 items-end">
       <Avatar mood="idle" size={36} className="shrink-0 mb-1 avatar-still" />
       <div className="min-w-0 rounded-[var(--radius-lg)] rounded-es-[6px] bg-surface border border-line shadow-[var(--shadow-card)] overflow-hidden">
-        <p className="px-4 py-2 t-base"><Text text={entry.text} /></p>
+        <p lang={scriptOf(entry.text).lang} className="px-4 py-2 t-base"><Text text={entry.text} /></p>
         <div className="px-3 py-1.5 bg-bg/70 border-t border-line flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <button type="button" onClick={() => speak(entry.text, lang)}
