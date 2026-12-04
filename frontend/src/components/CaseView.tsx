@@ -269,6 +269,9 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
   )
 }
 
+/** Latin-script names and addresses get the Latin font and line height, even on the Urdu page. */
+const scriptLang = (text: string) => (/[؀-ۿ]/.test(text) ? 'ur' : 'en')
+
 /** One real office: open or closed now, today's hours, distance, and Directions / Call. */
 function PlaceRow({ place: p }: { place: Place }) {
   const { t } = useLang()
@@ -276,7 +279,7 @@ function PlaceRow({ place: p }: { place: Place }) {
   return (
     <li className="rounded-[var(--radius-md)] border border-line bg-surface p-3 flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <p className="t-base font-bold"><bdi>{p.name}</bdi></p>
+        <p lang={scriptLang(p.name)} className="t-base font-bold"><bdi>{p.name}</bdi></p>
         {p.open_now !== null && (
           <span className={`inline-flex items-center gap-1 rounded-full px-2 t-sm font-bold ${p.open_now ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'}`}>
             <Clock className="w-3.5 h-3.5" aria-hidden />{p.open_now ? t('openNow') : t('closedNow')}
@@ -284,7 +287,7 @@ function PlaceRow({ place: p }: { place: Place }) {
         )}
         {p.km !== null && <span className="t-sm text-muted"><span className="num">{p.km}</span> {t('kmAway')}</span>}
       </div>
-      {p.address && <p className="t-sm text-muted"><bdi>{p.address}</bdi></p>}
+      {p.address && <p lang={scriptLang(p.address)} className="t-sm text-muted"><bdi>{p.address}</bdi></p>}
       {today && <p className="t-sm"><span className="font-bold">{t('today')}:</span> <bdi>{today.replace(/^[^:]+:\s*/, '')}</bdi></p>}
       <div className="flex flex-wrap gap-2 mt-1">
         {p.maps_url && (
