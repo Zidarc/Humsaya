@@ -1,10 +1,10 @@
 import {
   ArrowLeft, Baby, Banknote, Camera, CheckCircle2, ChevronDown, Ellipsis, Globe, IdCard, Keyboard, Landmark, ListChecks,
-  Loader2, MapPin, Mic, MicOff, Plane, Play, Search, Send, ShieldCheck, Square, TriangleAlert, XCircle,
+  MapPin, Mic, MicOff, Plane, Play, Search, Send, ShieldCheck, Square, TriangleAlert, XCircle,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type Source, type ToolCall } from '../api'
-import { blobToBase64, record, speak, stopSpeaking, type Recording } from '../audio'
+import { blobToBase64, listen, speak, stopSpeaking, type Listening } from '../audio'
 import { Avatar, type Mood } from '../components/Avatar'
 import { CaseView } from '../components/CaseView'
 import { FactCheckBadge, Notice, TopBar } from '../components/ui'
@@ -35,17 +35,20 @@ export default function Home() {
   const [typing, setTyping] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [services, setServices] = useState<ServiceBrief[]>([])
-  const rec = useRef<Recording | null>(null)
-    const started = entries.length > 0
+  const [live, setLive] = useState('') // words heard so far while listening
+  const [voicePending, setVoicePending] = useState(false) // audio sent, transcript not back yet
+  const rec = useRef<Listening | null>(null)
+  const started = entries.length > 0
 
   // Scroll to the very end (past the dock), so the newest message sits right above it
-  useEffect(() => { if (entries.length) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }) }, [entries, phase])
+  useEffect(() => { if (entries.length) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }) }, [entries, phase, live])
 
   const greeting = (): Entry => ({ role: 'agent', text: t('greeting') })
 
   async function send(p: Pending) {
     setPhase('thinking')
     setError(null)
+    setVoicePending(!!p.audio)
     try {
       const res = await api.ask({
         lang,
@@ -65,6 +68,8 @@ export default function Home() {
       const key: Key = code === 'offline' ? 'offline' : code === 'ai_not_configured' ? 'aiOff' : code === 'rate_limited' ? 'rateLimited' : 'aiError'
       setError({ key, retry: p })
       setPhase('idle')
+    } finally {
+      setVoicePending(false)
     }
   }
 
@@ -76,18 +81,23 @@ export default function Home() {
     void send({ messages })
   }
 
+  // One button: tap to talk, tap again to send early, tap while it talks to interrupt and talk.
   async function onSpeak() {
-    if (phase === 'speaking') { stopSpeaking(); setPhase('idle'); return }
     if (phase === 'listening') { rec.current?.stop(); return }
     if (phase === 'thinking') return
+    if (phase === 'speaking') stopSpeaking()
+    setError(null)
     try {
-      const r = await record()
-      rec.current = r
+      const l = await listen(lang, setLive)
+      rec.current = l
       if (!entries.length) setEntries([greeting()])
       setPhase('listening')
-      const wav = await r.done
+      const heard = await l.done
       rec.current = null
-      void send({ messages: base(), audio: await blobToBase64(wav) })
+      setLive('')
+      if (heard.audio) void send({ messages: base(), audio: await blobToBase64(heard.audio) })
+      else if (heard.text) sendText(heard.text)
+      else { setPhase('idle'); setError({ key: 'didntCatch' }) }
     } catch {
       setMic('denied')
       setPhase('idle')
@@ -107,7 +117,7 @@ export default function Home() {
     <div className="flex flex-col items-center gap-1">
       <div className="relative grid place-items-center">
         {(phase === 'listening' || phase === 'speaking') && (
-          <span aria-hidden className="absolute inset-0 rounded-full border-4 border-accent-bright pulse-ring" />
+          <span aria-hidden className={`absolute inset-0 rounded-full border-4 pulse-ring ${phase === 'listening' ? 'border-pink' : 'border-accent-bright'}`} />
         )}
         {phase === 'thinking' && <span aria-hidden className="absolute -inset-1.5 rounded-full border-4 border-night-2 border-t-accent-bright spin" />}
         <button
@@ -115,17 +125,16 @@ export default function Home() {
           onClick={onSpeak}
           disabled={mic !== 'ok'}
           aria-label={phase === 'speaking' || phase === 'listening' ? t('tapToStop') : t('speak')}
-          className={`${size === 'lg' ? 'w-28 h-28' : 'w-20 h-20'} rounded-full bg-accent-bright text-ink grid place-items-center
+          className={`${size === 'lg' ? 'w-28 h-28' : 'w-16 h-16'} rounded-full ${phase === 'listening' ? 'bg-pink' : 'bg-accent-bright'} text-ink grid place-items-center
             shadow-[0_0_0_10px_rgb(245_184_61/.16),0_10px_30px_rgb(0_0_0/.35)] transition-transform duration-150 hover:scale-105 active:scale-95
             disabled:bg-night-2 disabled:text-on-night-muted disabled:shadow-none disabled:hover:scale-100`}
         >
           {mic !== 'ok' ? <MicOff className="w-10 h-10" aria-hidden />
             : phase === 'speaking' || phase === 'listening' ? <Square className="w-9 h-9" fill="currentColor" aria-hidden />
-            : <Mic className={size === 'lg' ? 'w-12 h-12' : 'w-9 h-9'} strokeWidth={2.25} aria-hidden />}
+            : <Mic className={size === 'lg' ? 'w-12 h-12' : 'w-8 h-8'} strokeWidth={2.25} aria-hidden />}
         </button>
       </div>
-      <p className="t-lg font-bold mt-1" aria-live="polite">{t(statusKey)}</p>
-      {(phase === 'speaking' || phase === 'listening') && <p className="t-sm text-on-night-muted">{t('tapToStop')}</p>}
+      {size === 'lg' && <p className="t-lg font-bold mt-1" aria-live="polite">{t(statusKey)}</p>}
     </div>
   )
 
@@ -245,12 +254,21 @@ export default function Home() {
   return (
     <div className="min-h-dvh flex flex-col">
       <TopBar back="/" mood={mood} />
-      <main className={`flex-1 w-full max-w-[1200px] mx-auto px-4 lg:px-8 grid gap-6 lg:gap-10 ${caseValue ? 'lg:grid-cols-2' : 'max-w-[760px]'}`}>
+      <main className={`flex-1 w-full max-w-[1200px] mx-auto px-4 lg:px-8 grid grid-cols-1 gap-6 lg:gap-10 ${caseValue ? 'lg:grid-cols-2' : 'max-w-[760px]'}`}>
         <section className="flex flex-col gap-4 pt-2" aria-label={t('speak')}>
           {entries.map((e, i) => <Bubble key={i} entry={e} latest={i === lastAgent} />)}
+          {(phase === 'listening' || voicePending) && (
+            <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink-soft border-2 border-dashed border-pink text-ink px-4 py-2 t-base inline-flex items-center gap-2" aria-live="polite">
+              <Mic className="w-5 h-5 text-pink-deep shrink-0" aria-hidden />
+              {live ? <Text text={live} /> : <span className="dots text-pink-deep" aria-label={t('listening')}><span /> <span /> <span /></span>}
+            </p>
+          )}
           {phase === 'thinking' && (
-            <div className="self-start inline-flex items-center gap-2 t-base text-muted">
-              <Avatar mood="thinking" size={40} /><Loader2 className="w-5 h-5 spin" aria-hidden />{t('thinking')}
+            <div className="fade-up self-start flex items-center gap-2">
+              <Avatar mood="thinking" size={36} className="shrink-0" />
+              <span className="rounded-[var(--radius-lg)] rounded-ss-[6px] bg-surface border border-line shadow-[var(--shadow-card)] px-4 min-h-11 inline-flex items-center gap-3 t-sm text-muted">
+                <span className="dots text-primary" aria-hidden><span /> <span /> <span /></span>{t('thinking')}
+              </span>
             </div>
           )}
           {errorBox}
@@ -266,11 +284,16 @@ export default function Home() {
                 <span className="inline-flex items-center gap-1 text-primary">{t('open')}<ArrowLeft className="w-5 h-5 ltr:rotate-180" aria-hidden /></span>
               </a>
             )}
-            <div className="flex items-center justify-center gap-5">
-              <span className="w-12" aria-hidden />
+            <div className="flex items-center gap-4 px-1">
               {speakButton('md')}
+              <div className="flex-1 min-w-0" aria-live="polite">
+                <p className="t-lg font-bold">{t(statusKey)}</p>
+                <p className="t-sm text-on-night-muted truncate">
+                  {phase === 'listening' ? t('tapToStop') : phase === 'speaking' ? t('tapToInterrupt') : phase === 'idle' ? t('tapToTalk') : '\u00a0'}
+                </p>
+              </div>
               <button type="button" onClick={() => setTyping(v => !v)} aria-label={t('typeInstead')} aria-pressed={typing}
-                className="min-h-12 min-w-12 rounded-full border border-on-night-muted/40 grid place-items-center hover:bg-night-2 aria-pressed:bg-night-2">
+                className="min-h-12 min-w-12 rounded-full border border-on-night-muted/40 grid place-items-center hover:bg-night-2 aria-pressed:bg-night-2 aria-pressed:border-pink">
                 <Keyboard className="w-6 h-6" aria-hidden />
               </button>
             </div>
@@ -279,7 +302,7 @@ export default function Home() {
         </section>
         {caseValue && (
           <aside className="hidden lg:block pb-8">
-            <div className="sticky top-[84px] max-h-[calc(100dvh-100px)] overflow-y-auto pe-1 flex flex-col gap-4">
+            <div className="sticky top-[84px] max-h-[calc(100dvh-100px)] overflow-y-auto pe-2 -me-2 flex flex-col gap-4">
               <CaseView value={caseValue} onChange={setCaseValue} compact />
               <a href={`/case/${caseValue.token}`} className="self-start inline-flex min-h-12 items-center gap-2 px-5 rounded-full bg-primary text-white t-base font-bold hover:bg-night">
                 {t('open')} · {t('yourChecklist')}<ArrowLeft className="w-5 h-5 ltr:rotate-180" aria-hidden />
@@ -372,32 +395,32 @@ function TextForm({ onSend, disabled }: { onSend: (text: string) => void; disabl
   )
 }
 
-/** All tool calls of one answer in one card: what the agent did, deduped, with an icon each. */
+/** What the agent did for one answer, folded into the answer card's footer. */
 function ToolTrace({ trace, open }: { trace: ToolCall[]; open: boolean }) {
   const { lang, t } = useLang()
   const seen = new Set<string>()
   const calls = trace.filter(c => { const k = c.label_en; if (seen.has(k)) return false; seen.add(k); return true })
   const ok = calls.filter(c => c.ok).length
   return (
-    <details open={open} className="group self-start max-w-full rounded-[var(--radius-md)] border border-line bg-surface">
-      <summary className="min-h-11 px-3 flex items-center gap-2 cursor-pointer list-none t-sm font-bold">
+    <details open={open} className="group w-full">
+      <summary className="min-h-9 flex items-center gap-2 cursor-pointer list-none t-sm text-muted hover:text-ink w-fit">
         <span className="flex -space-x-1 rtl:space-x-reverse" aria-hidden>
           {calls.slice(0, 5).map((c, i) => {
             const Icon = TOOL_ICON[c.tool] ?? CheckCircle2
-            return <span key={i} className="w-7 h-7 rounded-full bg-primary-soft text-primary border-2 border-surface grid place-items-center"><Icon className="w-3.5 h-3.5" /></span>
+            return <span key={i} className="w-6 h-6 rounded-full bg-primary-soft text-primary border-2 border-surface grid place-items-center"><Icon className="w-3 h-3" /></span>
           })}
         </span>
         <span><span className="num">{ok}</span> {t('toolsDone')}</span>
-        <ChevronDown className="w-4 h-4 text-muted transition-transform duration-150 group-open:rotate-180" aria-hidden />
+        <ChevronDown className="w-4 h-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />
       </summary>
-      <ul className="px-3 pb-3 flex flex-col gap-1">
+      <ul className="mt-1 ps-1 flex flex-col gap-0.5 border-s-2 border-pink-soft">
         {calls.map((c, i) => {
           const Icon = TOOL_ICON[c.tool] ?? CheckCircle2
           return (
-            <li key={i} className="fade-up t-sm flex items-center gap-2" style={{ animationDelay: `${i * 90}ms` }}>
+            <li key={i} className="fade-up t-sm flex items-center gap-2 ps-2" style={{ animationDelay: `${i * 90}ms` }}>
               {c.ok ? <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden /> : <TriangleAlert className="w-4 h-4 text-warn shrink-0" aria-hidden />}
               <Icon className="w-4 h-4 text-muted shrink-0" aria-hidden />
-              <bdi>{lang === 'ur' ? c.label_ur : c.label_en}</bdi>
+              <Text text={lang === 'ur' ? c.label_ur : c.label_en} />
             </li>
           )
         })}
@@ -406,30 +429,39 @@ function ToolTrace({ trace, open }: { trace: ToolCall[]; open: boolean }) {
   )
 }
 
+/** Text in its own script: Urdu gets Nastaliq + RTL, English gets the Latin font + LTR, whatever the page language. */
+function Text({ text }: { text: string }) {
+  const ur = /[\u0600-\u06FF]/.test(text)
+  return <span lang={ur ? 'ur' : 'en'} dir={ur ? 'rtl' : 'ltr'} className="min-w-0">{text}</span>
+}
+
 function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
   const { lang, t } = useLang()
   if (entry.role === 'user') {
-    return <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-md)] rounded-ee-[4px] bg-primary text-white px-4 py-2 t-base"><bdi>{entry.text}</bdi></p>
+    return (
+      <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink text-ink px-4 py-2 t-base shadow-[0_4px_14px_rgb(184_50_111/.18)]">
+        <Text text={entry.text} />
+      </p>
+    )
   }
   return (
-    <div className="fade-up self-start max-w-[94%] flex gap-2 items-start">
-      <Avatar mood="idle" size={36} className="shrink-0 mt-1 avatar-still" />
-      <div className="flex flex-col gap-2 min-w-0">
-        {!!entry.trace?.length && <ToolTrace trace={entry.trace} open={latest && matchMedia('(min-width: 1024px)').matches} />}
-        <div className="rounded-[var(--radius-md)] rounded-ss-[4px] bg-surface border border-line shadow-[var(--shadow-card)] px-4 py-2 t-base flex items-start gap-2">
-          <p className="flex-1"><bdi>{entry.text}</bdi></p>
-          <button type="button" onClick={() => speak(entry.text, lang)} aria-label={t('listen')} className="min-h-11 min-w-11 grid place-items-center rounded-full bg-primary-soft text-primary hover:bg-primary hover:text-white">
-            <Play className="w-5 h-5 rtl:-scale-x-100" aria-hidden />
-          </button>
+    <div className="fade-up self-start max-w-[92%] flex gap-2 items-end">
+      <Avatar mood="idle" size={36} className="shrink-0 mb-1 avatar-still" />
+      <div className="min-w-0 rounded-[var(--radius-lg)] rounded-es-[6px] bg-surface border border-line shadow-[var(--shadow-card)] overflow-hidden">
+        <p className="px-4 py-2 t-base"><Text text={entry.text} /></p>
+        <div className="px-3 py-1.5 bg-bg/70 border-t border-line flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button type="button" onClick={() => speak(entry.text, lang)}
+                className="min-h-10 ps-2 pe-3 rounded-full bg-primary-soft text-primary t-sm font-bold inline-flex items-center gap-1.5 hover:bg-primary hover:text-white transition-colors duration-150">
+                <Play className="w-4 h-4 rtl:-scale-x-100" fill="currentColor" aria-hidden />{t('listen')}
+              </button>
+              {entry.fact && <FactCheckBadge fact={entry.fact} />}
+              {entry.sources?.map(s => (
+                <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="latin t-sm text-primary underline underline-offset-4 inline-flex items-center min-h-9">{s.title}</a>
+              ))}
+            </div>
+            {!!entry.trace?.length && <ToolTrace trace={entry.trace} open={latest && matchMedia('(min-width: 1024px)').matches} />}
         </div>
-        {entry.fact && <FactCheckBadge fact={entry.fact} />}
-        {!!entry.sources?.length && (
-          <p className="t-sm text-muted flex flex-wrap gap-x-3">
-            {entry.sources.map(s => (
-              <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="latin text-primary underline underline-offset-4 inline-flex items-center min-h-11">{s.title}</a>
-            ))}
-          </p>
-        )}
       </div>
     </div>
   )

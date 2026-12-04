@@ -1,5 +1,5 @@
 // Voice in: record the mic as 16 kHz mono WAV (a format Gemini always accepts, unlike browser webm).
-// Voice out: Gemini TTS from the server, falling back to the browser's own voice.
+// Voice out: Cloud Text-to-Speech from the server, falling back to the browser's own voice.
 
 const RATE = 16000
 const SILENCE_MS = 1500 // stop after this much quiet once speech started (spec S2 step 3)
@@ -71,6 +71,48 @@ function toWav(chunks: Float32Array[], inRate: number): Blob {
   return new Blob([buf], { type: 'audio/wav' })
 }
 
+// Live speech-to-text in the browser (Chrome, Edge, Safari): words show while you speak and no upload is needed.
+// Where it's missing or fails, fall back to recording a WAV that the server transcribes with Gemini.
+type SR = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; abort(): void
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null
+  onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null }
+const SRClass = (window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }).SpeechRecognition
+  ?? (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition
+let liveBroken = !SRClass
+
+export type Heard = { text?: string; audio?: Blob }
+export type Listening = { stop: () => void; done: Promise<Heard> }
+
+/** Listen once. `onWords` gets the live transcript (live mode only). Resolves with text, or audio to upload. */
+export async function listen(lang: 'ur' | 'en', onWords: (text: string) => void): Promise<Listening> {
+  if (liveBroken) {
+    const r = await record()
+    return { stop: r.stop, done: r.done.then(audio => ({ audio })) }
+  }
+  // Ask for the mic first so a "denied" shows the same way in both modes.
+  (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop())
+  const sr = new SRClass!()
+  sr.lang = lang === 'ur' ? 'ur-PK' : 'en-PK'
+  sr.interimResults = true
+  sr.continuous = false // stops by itself after a pause
+  let text = ''
+  let fallback: Listening | null = null
+  let resolve!: (h: Heard) => void
+  const done = new Promise<Heard>(r => (resolve = r))
+  sr.onresult = e => {
+    text = Array.from(e.results, r => r[0].transcript).join(' ').trim()
+    onWords(text)
+  }
+  sr.onerror = async e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return
+    liveBroken = true // e.g. 'network' or 'language-not-supported': use the recorder from now on
+    if (!text) { fallback = await listen(lang, onWords); resolve(await fallback.done) }
+  }
+  sr.onend = () => { if (!fallback && (text || !liveBroken)) resolve({ text }) }
+  sr.start()
+  return { stop: () => (fallback ? fallback.stop() : sr.stop()), done }
+}
+
 export async function blobToBase64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer())
   let bin = ''
@@ -90,7 +132,7 @@ export function stopSpeaking() {
 export async function speak(text: string, lang: 'ur' | 'en'): Promise<void> {
   stopSpeaking()
   try {
-    const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang }) })
     if (!res.ok) throw new Error(`tts ${res.status}`)
     const url = URL.createObjectURL(await res.blob())
     const audio = new Audio(url)

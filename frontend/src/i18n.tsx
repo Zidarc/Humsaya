@@ -121,6 +121,9 @@ const STRINGS = {
   directoryCredit: ['یہ فہرست AskPakistan (pakistangov.online) کی ڈائریکٹری سے لی گئی ہے۔', "List adapted from AskPakistan's directory (pakistangov.online)."],
   unverifiedService: ['اس کام کی معلومات ابھی پوری طرح چیک نہیں ہوئیں', 'This task is not fully checked yet'],
   feeVaries: ['فیس دفتر سے پوچھیں', 'Ask the office for the fee'],
+  didntCatch: ['معاف کیجیے، آواز سمجھ نہیں آئی۔ دوبارہ بولیں۔', "Sorry, I didn't catch that. Please say it again."],
+  tapToTalk: ['دبائیں اور بولیں', 'Tap and talk'],
+  tapToInterrupt: ['بات کاٹنے کے لیے دبائیں', 'Tap to interrupt'],
 } as const
 
 export type Key = keyof typeof STRINGS
