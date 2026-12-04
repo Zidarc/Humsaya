@@ -7,6 +7,7 @@
 Plus: speech-to-text for voice input, a document reader for photos, and read-aloud (TTS).
 """
 import base64
+import logging
 import os
 import re
 import secrets
@@ -14,7 +15,7 @@ from datetime import date
 from typing import Literal
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import BaseModel, Field
 
 from . import kb
@@ -23,6 +24,7 @@ MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 TTS_VOICE = os.getenv("GEMINI_TTS_VOICE", "Charon")  # masculine voice, matches DESIGN.md persona
 MAX_HISTORY = 12
+log = logging.getLogger("humsaya")
 
 
 class AINotConfigured(RuntimeError):
@@ -42,8 +44,28 @@ def client() -> genai.Client:
     if not ai_configured():
         raise AINotConfigured("Set GEMINI_API_KEY, or GOOGLE_GENAI_USE_VERTEXAI=true with a GCP project.")
     if _client is None:
-        _client = genai.Client()
+        # One quick retry, then let generate() move to a fallback model instead of the SDK's long backoff.
+        _client = genai.Client(http_options=types.HttpOptions(
+            timeout=30_000, retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1, max_delay=3)))
     return _client
+
+
+FALLBACK_MODELS = [m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "gemini-3.7-flash,gemini-3.1-flash-lite").split(",") if m.strip()]
+
+
+def generate(reset=None, **kwargs) -> types.GenerateContentResponse:
+    """generate_content on MODEL; if Google says it's overloaded (503/504) or out of quota (429), try the next model.
+    `reset` undoes side effects of a half-finished attempt (e.g. tool calls already logged)."""
+    models = [MODEL, *FALLBACK_MODELS]
+    for i, model in enumerate(models):
+        try:
+            return client().models.generate_content(model=model, **kwargs)
+        except errors.APIError as exc:
+            if exc.code not in (429, 503, 504) or i == len(models) - 1:
+                raise
+            log.warning("%s failed with %s, trying %s", model, exc.code, models[i + 1])
+            if reset:
+                reset()
 
 
 def _json_config(schema) -> types.GenerateContentConfig:
@@ -96,7 +118,7 @@ def search_official(question: str) -> dict:
     """Google Search grounding, then keep the answer only if official government pages back it."""
     config = types.GenerateContentConfig(system_instruction=OFFICIAL_SEARCH_PROMPT,
                                          tools=[types.Tool(google_search=types.GoogleSearch())])
-    r = client().models.generate_content(model=MODEL, contents=question, config=config)
+    r = generate(contents=question, config=config)
     meta = r.candidates[0].grounding_metadata if r.candidates else None
     chunks = (meta.grounding_chunks or []) if meta else []
     # Only the domain field counts (a page title can say anything).
@@ -143,6 +165,9 @@ class Turn:
     def __init__(self, lang: str, location: dict | None):
         self.lang = lang if lang in LANG else "ur"
         self.location = location or {}
+        self._reset()
+
+    def _reset(self) -> None:
         self.trace: list[dict] = []
         self.looked_up: list[str] = []
         self.case: dict | None = None
@@ -236,7 +261,7 @@ class Turn:
                    self.search_official_sites],
             automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=8),
         )
-        response = client().models.generate_content(model=MODEL, contents=contents, config=config)
+        response = generate(reset=self._reset, contents=contents, config=config)
         return (response.text or "").strip()
 
 
@@ -271,7 +296,7 @@ def fact_check(reply: str, service_ids: list[str]) -> dict:
     prompt = (f"Knowledge base entries:\n{briefs}\n\nAssistant reply to check:\n{reply}\n\n"
               "Check every factual claim in the reply (documents, fees, days, steps, offices) against the entries. "
               "Greetings, questions and advice to confirm at the office are not claims.")
-    result: FactCheck = client().models.generate_content(model=MODEL, contents=prompt, config=_json_config(FactCheck)).parsed
+    result: FactCheck = generate(contents=prompt, config=_json_config(FactCheck)).parsed
     issues += result.issues
     ok = result.supported and not issues and all(s["verified"] for s in services)
     return {"status": "verified" if ok else "confirm", "issues": issues}
@@ -286,8 +311,8 @@ class Transcript(BaseModel):
 
 def transcribe(audio: bytes, mime_type: str) -> Transcript:
     prompt = "Transcribe this voice message from a person in Pakistan. It may be Urdu, Punjabi-accented Urdu, Roman Urdu or English."
-    return client().models.generate_content(
-        model=MODEL, contents=[types.Part.from_bytes(data=audio, mime_type=mime_type), prompt],
+    return generate(
+        contents=[types.Part.from_bytes(data=audio, mime_type=mime_type), prompt],
         config=_json_config(Transcript)).parsed
 
 
@@ -307,8 +332,8 @@ class DocReading(BaseModel):
 def read_document(image: bytes, mime_type: str) -> DocReading:
     prompt = ("Look at this photo of a Pakistani document. Identify its type, whether it is readable, the holder's name "
               "and the expiry date. Do not judge whether it is genuine.")
-    return client().models.generate_content(
-        model=MODEL, contents=[types.Part.from_bytes(data=image, mime_type=mime_type), prompt],
+    return generate(
+        contents=[types.Part.from_bytes(data=image, mime_type=mime_type), prompt],
         config=_json_config(DocReading)).parsed
 
 

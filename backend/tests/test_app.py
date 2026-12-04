@@ -276,3 +276,27 @@ def test_rate_limit_per_visitor(api, monkeypatch):
     assert codes == [200, 200, 429]
     assert api.post("/api/ask", json=body, headers={"X-Forwarded-For": "2.2.2.2"}).status_code == 200
     assert api.get("/api/services").status_code == 200  # reads are not limited
+
+
+def test_busy_model_falls_back_and_resets_turn(monkeypatch):
+    calls, turn = [], agent.Turn("en", None)
+
+    def gen(model, **_):
+        calls.append(model)
+        turn.trace.append({"tool": "half-done"})
+        if len(calls) == 1:
+            raise agent.errors.ServerError(503, {"error": {"message": "busy"}})
+        if len(calls) == 2:
+            raise agent.errors.ClientError(429, {"error": {"message": "quota"}})
+        return "ok"
+    monkeypatch.setattr(agent, "client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=gen)))
+    assert agent.generate(reset=turn._reset, contents="x") == "ok"
+    assert calls == [agent.MODEL, *agent.FALLBACK_MODELS[:2]] and len(turn.trace) == 1
+
+
+def test_other_ai_errors_do_not_fall_back(monkeypatch):
+    def gen(model, **_):
+        raise agent.errors.ClientError(400, {"error": {"message": "bad request"}})
+    monkeypatch.setattr(agent, "client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=gen)))
+    with pytest.raises(agent.errors.ClientError):
+        agent.generate(contents="x")
