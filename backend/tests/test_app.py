@@ -327,3 +327,10 @@ def test_tool_labels_use_each_languages_service_name():
     turn.lookup_service("CNIC renewal")
     s = kb.search("CNIC renewal")[0]
     assert s["name_en"] in turn.trace[0]["label_en"] and s["name_ur"] in turn.trace[0]["label_ur"]
+
+
+def test_tts_uses_the_requested_language(api, monkeypatch):
+    calls = []
+    monkeypatch.setattr(agent, "speak", lambda text, lang: calls.append((text, lang)) or b"mp3")
+    r = api.post("/api/tts", json={"text": "سلام", "lang": "ur"})
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg" and calls == [("سلام", "ur")]

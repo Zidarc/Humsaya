@@ -14,15 +14,17 @@ import secrets
 from datetime import date
 from typing import Literal
 
+import google.auth
 from google import genai
+from google.auth.transport.requests import AuthorizedSession
 from google.genai import errors, types
 from pydantic import BaseModel, Field
 
 from . import kb
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
-TTS_VOICE = os.getenv("GEMINI_TTS_VOICE", "Charon")  # masculine voice, matches DESIGN.md persona
+# Cloud Text-to-Speech Chirp 3 HD voices: natural Urdu, which Gemini TTS on Vertex lacks. Masculine, per DESIGN.md persona.
+TTS_VOICES = {"ur": ("ur-IN", "ur-IN-Chirp3-HD-Charon"), "en": ("en-IN", "en-IN-Chirp3-HD-Charon")}
 MAX_HISTORY = 12
 log = logging.getLogger("humsaya")
 
@@ -81,7 +83,7 @@ prepare for a government office visit: which papers to bring, the fee, and where
 You are NOT a government service and never say or imply that you are.
 
 Rules:
-- Reply in {language}. {script_rule}
+- Always reply in {language}, even if the user writes in English, Roman Urdu or another language. {script_rule}
 - Your reply is spoken aloud: 1 to 3 short sentences, one instruction at a time, no lists, no markdown, no links.
 - Facts (documents, fees, days, steps, offices) may ONLY come from your tools. Never use your own memory for them.
   Before answering about any task, call lookup_service. If it returns nothing, call search_official_sites with the
@@ -376,16 +378,17 @@ def judge(item: dict, reading: DocReading, today: date | None = None) -> str:
 
 # ---------- Voice out ----------
 
-def speak(text: str) -> bytes:
-    """WAV bytes (24 kHz mono) from Gemini TTS."""
-    interaction = client().interactions.create(
-        api_version="v1beta",
-        model=TTS_MODEL,
-        input=[{"type": "user_input", "content": [{
-            "type": "text", "text": text,
-            "annotations": [{"type": "speech_metadata", "style": "warm, calm and respectful; slow and clear, like a helpful neighbour"}],
-        }]}],
-        response_format={"type": "audio"},
-        generation_config={"speech_config": [{"voice": TTS_VOICE}]},
-    )
-    return base64.b64decode(interaction.output_audio.data)
+_tts_session: AuthorizedSession | None = None
+
+
+def speak(text: str, lang: str) -> bytes:
+    """MP3 bytes from Cloud Text-to-Speech, signed in with the server's Google credentials."""
+    global _tts_session
+    if _tts_session is None:
+        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        _tts_session = AuthorizedSession(creds)
+    code, name = TTS_VOICES[lang]
+    r = _tts_session.post("https://texttospeech.googleapis.com/v1/text:synthesize", timeout=20, json={
+        "input": {"text": text}, "voice": {"languageCode": code, "name": name}, "audioConfig": {"audioEncoding": "MP3"}})
+    r.raise_for_status()
+    return base64.b64decode(r.json()["audioContent"])

@@ -27,7 +27,7 @@ Finding out how to do a government task in Pakistan (CNIC, B-form, passport, dom
 - **Missing a paper?** "I don't have this" shows how to get it first (e.g. birth certificate from the Union Council before a B-form) and the nearest office on Google Maps from your location or city.
 - **Fact-checker agent**: a second pass checks every reply against the knowledge base, and a deterministic check flags any fee figure that isn't in it. Answers show *Fact-checked* or *Please confirm at the office*.
 - **Any other government question**: answered only from **official government websites** (Google Search grounding, filtered to the official directory and `.gov.pk`-type domains), with links, always marked "confirm at the office".
-- **Read aloud** (Gemini TTS, with a browser-voice fallback) for people who can't read the screen.
+- **Read aloud** in Urdu or English (Google Cloud Text-to-Speech, Chirp 3 HD voices; browser voice as a fallback) for people who can't read the screen.
 - **My case page**: a shareable link to show at the counter, send on WhatsApp, or copy.
 - **Official websites directory**: 195 federal, provincial and regulatory sites by category.
 - **Admin dashboard** (`/admin`): conversations (CNIC and phone numbers masked), top tasks, fact-checker flags.
@@ -58,7 +58,7 @@ The conversation agent is fast and short-spoken; the fact-checker is slow and ca
 ## Tech stack
 | Layer | Tech |
 |---|---|
-| AI | Gemini (`gemini-3.8-flash` for the agents, speech-to-text and vision; `gemini-3.8-flash-tts` for read-aloud) via the `google-genai` SDK, on the Gemini API or **Vertex AI** |
+| AI | Gemini (`gemini-3.8-flash` for the agents, speech-to-text and vision; Cloud Text-to-Speech for read-aloud) via the `google-genai` SDK, on the Gemini API or **Vertex AI** |
 | Backend | Python 3.13, FastAPI, Pydantic |
 | Database | Firestore (cases, masked conversation logs); in-memory when run locally |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Atkinson Hyperlegible + Noto Nastaliq Urdu |

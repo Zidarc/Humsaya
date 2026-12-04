@@ -203,20 +203,22 @@ def sources():
 
 class SpeakIn(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
+    lang: Literal["ur", "en"] = "ur"
 
 
-_tts_cache: dict[str, bytes] = {}
+_tts_cache: dict[tuple[str, str], bytes] = {}
 
 
 @app.post("/api/tts")
 def tts(body: SpeakIn):
-    audio = _tts_cache.get(body.text)
+    key = (body.lang, body.text)
+    audio = _tts_cache.get(key)
     if audio is None:
-        audio = _ai_call(agent.speak, body.text)
+        audio = _ai_call(agent.speak, body.text, body.lang)
         if len(_tts_cache) > 300:
             _tts_cache.clear()  # shortcut: crude cap instead of LRU; fine for demo traffic
-        _tts_cache[body.text] = audio
-    return Response(audio, media_type="audio/wav")
+        _tts_cache[key] = audio
+    return Response(audio, media_type="audio/mpeg")
 
 
 @app.get("/api/health")
