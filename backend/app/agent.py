@@ -208,7 +208,8 @@ class Turn:
         if not hits:
             return {"results": [], "next_step": "Not in the knowledge base. Call search_official_sites with the question now.",
                     "available_tasks": [s["name_en"] for s in kb.services()]}
-        return {"results": [kb.service_brief(h) for h in hits]}
+        return {"results": [kb.service_brief(h) for h in hits],  # keyword search can match the wrong task
+                "next_step": "If none of these is the task the user asked about, call search_official_sites with the question now."}
 
     def calc_fee(self, service_id: str, speed: str, variant: str = "") -> dict:
         """Get the exact fee and processing days for a task.
