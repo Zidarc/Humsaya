@@ -82,7 +82,7 @@ npm run dev                   # http://localhost:5173 (proxies /api to :8000)
 ```
 Or build the frontend once (`npm run build`) and open <http://localhost:8000>: the backend serves it.
 
-Tests: `cd backend; .venv\Scripts\python -m pytest` (44 tests, no API key needed). Frontend type-check + build: `cd frontend; npm run build`.
+Tests: `cd backend; .venv\Scripts\python -m pytest` (45 tests, no API key needed). Frontend type-check + build: `cd frontend; npm run build`.
 
 Agent test set: 30 real questions (Urdu, Roman Urdu, English) in `backend/eval/questions.json`. Score the live agent with `cd backend; .venv\Scripts\python -m eval.run_eval` (needs the API key).
 
