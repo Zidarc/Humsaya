@@ -334,3 +334,15 @@ def test_tts_uses_the_requested_language(api, monkeypatch):
     monkeypatch.setattr(agent, "speak", lambda text, lang: calls.append((text, lang)) or b"mp3")
     r = api.post("/api/tts", json={"text": "سلام", "lang": "ur"})
     assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg" and calls == [("سلام", "ur")]
+
+
+def test_chat_photo_ticks_the_matching_paper_or_judges_alone(api, monkeypatch):
+    monkeypatch.setattr(agent.Turn, "run", fake_run)
+    monkeypatch.setattr(agent, "read_document", lambda data, mime: _reading(expiry_date="2020-01-01"))
+    photo = {"image": ("card.jpg", b"\xff\xd8fake", "image/jpeg")}
+    alone = api.post("/api/photo", files=photo).json()
+    assert alone["status"] == "expired" and alone["item_key"] is None and alone["case"] is None
+    token = api.post("/api/ask", json={"messages": [{"role": "user", "text": "cnic renewal"}]}).json()["case"]["token"]
+    r = api.post("/api/photo", files=photo, data={"token": token}).json()
+    assert r["status"] == "expired_ok" and r["item_key"] == "cnic_renewal.old_cnic"
+    assert next(i for i in main.store.get_case(token)["items"] if i["key"] == r["item_key"])["status"] == "expired_ok"

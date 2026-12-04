@@ -10,7 +10,7 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -36,7 +36,7 @@ _hits: dict[str, deque] = defaultdict(deque)
 async def limit_ai_calls(request: Request, call_next):
     """Every AI call spends credits, so cap them per visitor.
     shortcut: in-memory per instance; move to Firestore/Redis if Cloud Run scales past a few instances."""
-    if request.method == "POST" and request.url.path.startswith(("/api/ask", "/api/tts", "/api/case/")):
+    if request.method == "POST" and request.url.path.startswith(("/api/ask", "/api/tts", "/api/case/", "/api/photo")):
         forwarded = request.headers.get("x-forwarded-for", "")
         ip = forwarded.split(",")[-1].strip() or (request.client.host if request.client else "?")  # last hop = added by Google
         now, hits = time.monotonic(), _hits[ip]
@@ -164,22 +164,40 @@ def set_item_status(token: str, key: str, body: ItemStatusIn):
     return case
 
 
-@app.post("/api/case/{token}/items/{key}/check")
-async def check_item(token: str, key: str, image: UploadFile = File(...)):
-    case = _case_or_404(token)
-    item = _item_or_404(case, key)
+async def _read_photo(image: UploadFile) -> agent.DocReading:
     if not (image.content_type or "").startswith("image/"):
         raise HTTPException(415, {"error": "not_an_image"})
     data = await image.read(MAX_IMAGE + 1)
     if len(data) > MAX_IMAGE:
         raise HTTPException(413, {"error": "image_too_big"})
-    reading = _ai_call(agent.read_document, data, image.content_type)
-    del data  # the photo is never stored
+    return _ai_call(agent.read_document, data, image.content_type)  # the photo is never stored
+
+
+@app.post("/api/case/{token}/items/{key}/check")
+async def check_item(token: str, key: str, image: UploadFile = File(...)):
+    case = _case_or_404(token)
+    item = _item_or_404(case, key)
+    reading = await _read_photo(image)
     item["status"] = agent.judge(item, reading)
     store.put_case(case)
     # The name is shown back once so the user can confirm it's the right card; it is not stored.
     return {"status": item["status"], "doc_type": reading.doc_type, "holder_name": reading.holder_name,
             "expiry_date": reading.expiry_date, "case": case}
+
+
+@app.post("/api/photo")
+async def check_photo(image: UploadFile = File(...), token: str = Form("")):
+    """A photo sent in the chat: say what paper it is and, if a checklist exists, tick the matching paper."""
+    case = _case_or_404(token) if token else None
+    reading = await _read_photo(image)
+    item = agent.match_item(case["items"], reading) if case else None
+    # No matching paper: judge it on its own (type "other" never counts as the wrong paper).
+    status = agent.judge(item or {"doc_type": "other", "expiry_ok": False}, reading)
+    if item:
+        item["status"] = status
+        store.put_case(case)
+    return {"status": status, "doc_type": reading.doc_type, "holder_name": reading.holder_name,
+            "expiry_date": reading.expiry_date, "item_key": item["key"] if item else None, "case": case}
 
 
 @app.get("/api/office")

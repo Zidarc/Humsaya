@@ -106,6 +106,13 @@ export const api = {
       { method: 'POST', body: form },
     )
   },
+  photo: (image: Blob, token?: string) => {
+    const form = new FormData()
+    form.append('image', image, 'photo.jpg')
+    if (token) form.append('token', token)
+    return call<{ status: Status; doc_type: string; holder_name: string | null; expiry_date: string | null; item_key: string | null; case: Case | null }>(
+      '/api/photo', { method: 'POST', body: form })
+  },
   services: () => call<ServiceBrief[]>('/api/services'),
   office: (serviceId: string, loc: { lat: number; lng: number } | null, city = '') => {
     const q = new URLSearchParams({ service_id: serviceId, city })

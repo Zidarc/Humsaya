@@ -23,8 +23,10 @@ from pydantic import BaseModel, Field
 from . import kb
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-# Cloud Text-to-Speech Chirp 3 HD voices: natural Urdu, which Gemini TTS on Vertex lacks. Masculine, per DESIGN.md persona.
-TTS_VOICES = {"ur": ("ur-IN", "ur-IN-Chirp3-HD-Charon"), "en": ("en-IN", "en-IN-Chirp3-HD-Charon")}
+# Cloud Text-to-Speech Chirp 3 HD voices: natural Urdu, which Gemini TTS on Vertex lacks. Kore is a calm female voice
+# for Hamna; any of the 30 Chirp 3 HD names works (e.g. TTS_VOICE=Charon for a male voice).
+TTS_VOICE = os.getenv("TTS_VOICE", "Kore")
+TTS_VOICES = {"ur": ("ur-IN", f"ur-IN-Chirp3-HD-{TTS_VOICE}"), "en": ("en-IN", f"en-IN-Chirp3-HD-{TTS_VOICE}")}
 MAX_HISTORY = 12
 log = logging.getLogger("humsaya")
 
@@ -78,7 +80,7 @@ def _json_config(schema) -> types.GenerateContentConfig:
 
 # ---------- 1. Conversation agent ----------
 
-SYSTEM_PROMPT = """You are Humsaya (ہمسایہ), a knowledgeable, respectful neighbour who helps people in Pakistan
+SYSTEM_PROMPT = """You are Hamna (حمنہ), the voice of Humsaya (ہمسایہ): a knowledgeable, respectful woman, like a helpful neighbour, who helps people in Pakistan
 prepare for a government office visit: which papers to bring, the fee, and where to go.
 You are NOT a government service and never say or imply that you are.
 
@@ -100,16 +102,17 @@ Rules:
 """
 
 LANG = {
-    "ur": ("Urdu", "Write in Urdu script (Nastaliq). Keep agency names like NADRA in Latin letters. Always use \"aap\", never \"tum\"."),
+    "ur": ("Urdu", "Write in Urdu script (Nastaliq). Keep agency names like NADRA in Latin letters. Always use \"aap\", never \"tum\". "
+                   "You are a woman: use feminine first-person verbs (بتا سکتی ہوں، دیکھ رہی ہوں)."),
     "en": ("simple English", "Write in plain English for someone who reads slowly."),
 }
 
 TOOL_LABELS = {  # what the UI shows on the tool card
-    "lookup_service": ("Looking up {q}", "معلومات دیکھ رہا ہوں: {q}"),
-    "calc_fee": ("Working out the fee", "فیس کا حساب لگا رہا ہوں"),
-    "find_nearest_office": ("Finding the nearest office", "قریبی دفتر ڈھونڈ رہا ہوں"),
-    "make_checklist": ("Making your checklist", "آپ کی فہرست بنا رہا ہوں"),
-    "search_official_sites": ("Searching official government websites", "سرکاری ویب سائٹس پر تلاش کر رہا ہوں"),
+    "lookup_service": ("Looking up {q}", "معلومات دیکھ رہی ہوں: {q}"),
+    "calc_fee": ("Working out the fee", "فیس کا حساب لگا رہی ہوں"),
+    "find_nearest_office": ("Finding the nearest office", "قریبی دفتر ڈھونڈ رہی ہوں"),
+    "make_checklist": ("Making your checklist", "آپ کی فہرست بنا رہی ہوں"),
+    "search_official_sites": ("Searching official government websites", "سرکاری ویب سائٹس پر تلاش کر رہی ہوں"),
 }
 
 OFFICIAL_SEARCH_PROMPT = """Answer the question about a Pakistani government service using ONLY official government
@@ -374,6 +377,12 @@ def judge(item: dict, reading: DocReading, today: date | None = None) -> str:
     if expired:
         return "expired_ok" if item.get("expiry_ok") else "expired"
     return "have"
+
+
+def match_item(items: list[dict], reading: DocReading) -> dict | None:
+    """The checklist paper a chat photo most likely is: same type, preferring one not yet ticked."""
+    same = [i for i in items if i["doc_type"] == reading.doc_type]
+    return next((i for i in same if i["status"] not in ("have", "expired_ok")), same[0] if same else None)
 
 
 # ---------- Voice out ----------

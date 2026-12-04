@@ -281,7 +281,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 /** Downscale before upload: phone photos are 4-12 MB, the check needs far less. */
-async function shrink(file: File): Promise<Blob> {
+export async function shrink(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file)
   const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))
   const canvas = document.createElement('canvas')

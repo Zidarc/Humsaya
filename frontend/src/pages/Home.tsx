@@ -3,15 +3,22 @@ import {
   MapPin, Mic, MicOff, Plane, Play, Search, Send, ShieldCheck, Square, TriangleAlert, XCircle,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type Source, type ToolCall } from '../api'
+import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type Source, type Status, type ToolCall } from '../api'
 import { blobToBase64, listen, speak, stopSpeaking, type Listening } from '../audio'
 import { Avatar, type Mood } from '../components/Avatar'
-import { CaseView } from '../components/CaseView'
+import { CaseView, shrink } from '../components/CaseView'
 import { FactCheckBadge, Notice, TopBar } from '../components/ui'
-import { useLang, type Key } from '../i18n'
+import { formatDate, useLang, type Key } from '../i18n'
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking'
-type Entry = { role: 'user' | 'agent'; text: string; trace?: ToolCall[]; fact?: FactCheck; sources?: Source[] }
+type Entry = { role: 'user' | 'agent'; text: string; image?: string; trace?: ToolCall[]; fact?: FactCheck; sources?: Source[] }
+
+const DOC_NAME: Record<string, [string, string]> = {
+  cnic: ['شناختی کارڈ', 'a CNIC'], crc: ['ب فارم', 'a B-form'], birth_certificate: ['پیدائش کا سرٹیفکیٹ', 'a birth certificate'],
+  passport: ['پاسپورٹ', 'a passport'], fee_receipt: ['فیس کی رسید', 'a fee receipt'], utility_bill: ['بجلی یا گیس کا بل', 'a utility bill'],
+  certificate: ['سرٹیفکیٹ', 'a certificate'], photo: ['تصویر', 'a photo'], other: ['کوئی کاغذ', 'a document'],
+}
+const RESULT: Partial<Record<Status, Key>> = { have: 'resHave', expired_ok: 'resExpiredOk', expired: 'resExpired', wrong_type: 'resWrong' }
 type Pending = { audio?: string; messages: Entry[] }
 
 const TILES: { icon: typeof IdCard; ur: string; en: string }[] = [
@@ -100,6 +107,41 @@ export default function Home() {
       else { setPhase('idle'); setError({ key: 'didntCatch' }) }
     } catch {
       setMic('denied')
+      setPhase('idle')
+    }
+  }
+
+  /** A photo sent in the chat: Hamna says what paper it is, whether it's expired, and ticks it on the list. */
+  async function sendPhoto(file: File | undefined) {
+    if (!file || phase === 'thinking') return
+    if (phase === 'speaking') stopSpeaking()
+    const messages: Entry[] = [...base(), { role: 'user', text: t('photoSent'), image: URL.createObjectURL(file) }]
+    setEntries(messages)
+    setPhase('thinking')
+    setError(null)
+    try {
+      const r = await api.photo(await shrink(file), caseValue?.token)
+      const parts: string[] = []
+      if (r.doc_type === 'not_a_document') parts.push(t('photoNotDoc'))
+      else if (r.status === 'unclear') parts.push(t('resUnclear'))
+      else {
+        parts.push(`${t('photoLooksLike')} ${DOC_NAME[r.doc_type]?.[lang === 'ur' ? 0 : 1] ?? r.doc_type}.`)
+        const expired = r.status === 'expired' || r.status === 'expired_ok'
+        if (r.expiry_date) parts.push(`${t(expired ? 'photoExpiredOn' : 'photoValidTill')} ${formatDate(r.expiry_date, lang)}.`)
+        if (r.item_key) {
+          if (RESULT[r.status]) parts.push(t(RESULT[r.status]!))
+          if (r.status === 'have' || r.status === 'expired_ok') parts.push(t('photoTicked'))
+        } else if (caseValue) parts.push(t('photoNotOnList'))
+        else if (expired) parts.push(t('photoExpiredHint'))
+      }
+      const text = parts.join(' ')
+      setEntries([...messages, { role: 'agent', text }])
+      if (r.case) setCaseValue(r.case)
+      setPhase('speaking')
+      await speak(text, lang)
+      setPhase(ph => (ph === 'speaking' ? 'idle' : ph))
+    } catch (e) {
+      setError({ key: e instanceof ApiError && e.code === 'offline' ? 'offline' : 'aiError' })
       setPhase('idle')
     }
   }
@@ -296,6 +338,12 @@ export default function Home() {
                 className="min-h-12 min-w-12 rounded-full border border-on-night-muted/40 grid place-items-center hover:bg-night-2 aria-pressed:bg-night-2 aria-pressed:border-pink">
                 <Keyboard className="w-6 h-6" aria-hidden />
               </button>
+              <label aria-label={t('sendPhoto')} title={t('sendPhoto')}
+                className="min-h-12 min-w-12 rounded-full bg-pink text-ink grid place-items-center cursor-pointer hover:brightness-105 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent-bright">
+                <Camera className="w-6 h-6" aria-hidden />
+                <input type="file" accept="image/*" className="sr-only" disabled={phase === 'thinking'}
+                  onChange={e => { void sendPhoto(e.target.files?.[0]); e.target.value = '' }} />
+              </label>
             </div>
             {typing && textForm}
           </div>
@@ -440,7 +488,8 @@ function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
   const { lang, t } = useLang()
   if (entry.role === 'user') {
     return (
-      <p lang={scriptOf(entry.text).lang} className="fade-up self-end max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink text-ink px-4 py-2 t-base shadow-[0_4px_14px_rgb(184_50_111/.18)]">
+      <p lang={scriptOf(entry.text).lang} className="fade-up self-end flex flex-col gap-2 max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink text-ink px-4 py-2 t-base shadow-[0_4px_14px_rgb(184_50_111/.18)]">
+        {entry.image && <img src={entry.image} alt="" className="w-44 max-h-40 object-cover rounded-[var(--radius-md)] border-2 border-surface" />}
         <Text text={entry.text} />
       </p>
     )
