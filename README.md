@@ -20,14 +20,14 @@ Built for the **DevFest Pakistan 2026 Buildathon: "Agents of Change"**.
 Finding out how to do a government task in Pakistan (CNIC, B-form, passport, domicile…) means confusing English websites, wrong advice, wasted trips and paying middlemen. The failing moment: **you reach the office without the right paper or fee and are sent home.** Existing AI tools are search boxes: they answer, but they don't work out your case or check what you're carrying.
 
 ## Features
-- **Ask by voice in Urdu** (or Roman Urdu / English), or type, or tap a task tile. Urdu right-to-left by default, English toggle.
+- **Talk to Hamna** (حمنہ), Humsaya's assistant, by voice in Urdu (or Roman Urdu / English), or type, or tap a task tile. Your words appear live as you speak; tap to interrupt her. She always answers in the language you picked. Urdu right-to-left by default, English toggle.
 - **Agent with tools**, not a chatbot: it looks the task up, works out the fee for your speed (normal / urgent / executive), finds the right office, and builds your checklist. Each tool call is shown live as a card.
 - **Personal checklist with SAMPLE pictures** for every paper (simple drawings stamped *SAMPLE · نمونہ*, never realistic IDs).
-- **Check a paper with a photo**: the agent reads the type, expiry date and name, then ticks ✓ / ✗ (e.g. "expired, and that's fine for renewal"). The photo is **never stored**, and it never judges whether a paper is genuine.
+- **Check a paper with a photo**, from the checklist or straight in the chat: the agent reads the type, expiry date and name, then ticks ✓ / ✗ (e.g. "expired, and that's fine for renewal"). The photo is **never stored**, and it never judges whether a paper is genuine.
 - **Missing a paper?** "I don't have this" shows how to get it first (e.g. birth certificate from the Union Council before a B-form) and the nearest office on Google Maps from your location or city.
 - **Fact-checker agent**: a second pass checks every reply against the knowledge base, and a deterministic check flags any fee figure that isn't in it. Answers show *Fact-checked* or *Please confirm at the office*.
 - **Any other government question**: answered only from **official government websites** (Google Search grounding, filtered to the official directory and `.gov.pk`-type domains), with links, always marked "confirm at the office".
-- **Read aloud** in Urdu or English (Google Cloud Text-to-Speech, Chirp 3 HD voices; browser voice as a fallback) for people who can't read the screen.
+- **Read aloud** in a natural female Urdu or English voice (Google Cloud Text-to-Speech, Chirp 3 HD; set `TTS_VOICE` to change it; browser voice as a fallback) for people who can't read the screen.
 - **My case page**: a shareable link to show at the counter, send on WhatsApp, or copy.
 - **Official websites directory**: 195 federal, provincial and regulatory sites by category.
 - **Admin dashboard** (`/admin`): conversations (CNIC and phone numbers masked), top tasks, fact-checker flags.
