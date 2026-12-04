@@ -123,17 +123,23 @@ def search_official(question: str) -> dict:
     chunks = (meta.grounding_chunks or []) if meta else []
     # Only the domain field counts (a page title can say anything).
     domains = [(c.web.domain or "") if c.web else "" for c in chunks]
-    used = {i for s in (getattr(meta, "grounding_supports", None) or []) for i in (s.grounding_chunk_indices or [])}
-    used = used or set(range(len(chunks)))
-    if any(not kb.is_official_domain(domains[i]) for i in used if i < len(chunks)):
-        return {"found": False}  # part of the answer leans on a non-official page: don't use it
+    official = {i for i, d in enumerate(domains) if kb.is_official_domain(d)}
+    supports = getattr(meta, "grounding_supports", None) or []
+    if supports:  # keep only the sentences that official pages alone back
+        kept = [s for s in supports if s.grounding_chunk_indices and set(s.grounding_chunk_indices) <= official
+                and s.segment and (s.segment.text or "").strip()]
+        used = {i for s in kept for i in s.grounding_chunk_indices}
+        answer = " ".join(s.segment.text.strip() for s in kept)
+    else:  # no per-sentence map: all sources must be official
+        if len(official) < len(chunks):
+            return {"found": False}
+        used, answer = official, (r.text or "").strip()
     sources, seen = [], set()
     for i in sorted(used):
         if i < len(chunks) and chunks[i].web and chunks[i].web.uri and domains[i] not in seen:
             seen.add(domains[i])
             sources.append({"title": domains[i], "url": chunks[i].web.uri})
-    answer = (r.text or "").strip()
-    if not sources or not answer or "NOT_FOUND" in answer:
+    if not sources or not answer or "NOT_FOUND" in (r.text or ""):
         return {"found": False}
     return {"found": True, "answer": answer, "sources": sources, "verified": False}
 

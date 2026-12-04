@@ -213,8 +213,10 @@ def test_is_official_domain():
 
 
 def _grounded(text, domains, supports=None):
+    """supports: list of (chunk indices, sentence) pairs, as Google returns per answer sentence."""
     chunks = [SimpleNamespace(web=SimpleNamespace(domain=d, title=d, uri=f"https://redirect/{d}")) for d in domains]
-    meta = SimpleNamespace(grounding_chunks=chunks, grounding_supports=[SimpleNamespace(grounding_chunk_indices=s) for s in supports or []])
+    meta = SimpleNamespace(grounding_chunks=chunks, grounding_supports=[
+        SimpleNamespace(grounding_chunk_indices=idx, segment=SimpleNamespace(text=seg)) for idx, seg in supports or []])
     return SimpleNamespace(text=text, candidates=[SimpleNamespace(grounding_metadata=meta)])
 
 
@@ -228,13 +230,21 @@ def test_search_keeps_official_sources(monkeypatch):
     assert out["found"] and [s["title"] for s in out["sources"]] == ["fbr.gov.pk"]
 
 
-def test_search_rejects_answer_backed_by_unofficial_page(monkeypatch):
-    _fake_search(monkeypatch, _grounded("File on IRIS.", ["fbr.gov.pk", "propakistani.pk"], supports=[[0], [1]]))
+def test_search_keeps_only_sentences_backed_by_official_pages(monkeypatch):
+    _fake_search(monkeypatch, _grounded("File on IRIS. Agents charge Rs 500. Mixed.", ["fbr.gov.pk", "propakistani.pk"],
+                                        supports=[([0], "File on IRIS."), ([1], "Agents charge Rs 500."), ([0, 1], "Mixed.")]))
+    out = agent.search_official("x")
+    assert out["answer"] == "File on IRIS." and [s["title"] for s in out["sources"]] == ["fbr.gov.pk"]
+
+
+def test_search_rejects_answer_backed_only_by_unofficial_pages(monkeypatch):
+    _fake_search(monkeypatch, _grounded("Agents charge Rs 500.", ["fbr.gov.pk", "propakistani.pk"],
+                                        supports=[([1], "Agents charge Rs 500.")]))
     assert agent.search_official("x") == {"found": False}
 
 
 def test_search_ignores_unused_unofficial_chunk(monkeypatch):
-    _fake_search(monkeypatch, _grounded("File on IRIS.", ["fbr.gov.pk", "propakistani.pk"], supports=[[0]]))
+    _fake_search(monkeypatch, _grounded("File on IRIS.", ["fbr.gov.pk", "propakistani.pk"], supports=[([0], "File on IRIS.")]))
     assert agent.search_official("x")["found"]
 
 
