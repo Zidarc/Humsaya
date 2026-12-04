@@ -1,4 +1,4 @@
-import { Banknote, Camera, CheckCircle2, Circle, Copy, FileText, ImageUp, MapPin, MessageCircle, Navigation, Volume2, XCircle } from 'lucide-react'
+import { Banknote, Camera, CheckCircle2, ChevronDown, Circle, Copy, FileText, ImageUp, MapPin, MessageCircle, Navigation, Volume2, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, type Case, type Item, type ServiceBrief, type Status } from '../api'
 import { speak } from '../audio'
@@ -62,38 +62,47 @@ export function CaseView({ value, onChange, compact = false }: { value: Case; on
         </div>
       </section>
 
+      {/* One calm card per task: papers as rows, the fee in the header, details folded away */}
       {value.services.map(s => (
-        <div key={s.id} className="flex flex-col gap-3">
-          <h2 className="t-xl font-bold flex items-center gap-2">
-            <span className="w-10 h-10 rounded-[var(--radius-sm)] bg-primary-soft text-primary grid place-items-center shrink-0"><FileText className="w-5 h-5" aria-hidden /></span>
-            {pick(s, 'name')}
-          </h2>
-          <ul className="flex flex-col gap-3">
+        <section key={s.id} className="rounded-[var(--radius-lg)] bg-surface border border-line shadow-[var(--shadow-card)] overflow-hidden">
+          <header className="px-4 pt-4 pb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <h2 className="t-lg font-bold flex items-center gap-2 min-w-0">
+              <span className="w-9 h-9 rounded-full bg-pink-soft text-pink-deep grid place-items-center shrink-0"><FileText className="w-5 h-5" aria-hidden /></span>
+              {pick(s, 'name')}
+            </h2>
+            <FeeStrip caseValue={value} serviceId={s.id} />
+          </header>
+          <p className="px-4 eyebrow text-muted">{t('papers')}</p>
+          <ul className="px-2 pb-2 flex flex-col">
             {value.items.filter(i => i.service_id === s.id).map(item => (
               <ChecklistItem key={item.key} item={item} next={item.key === nextKey}
                 onSnap={() => setSnapItem(item)} onMissing={() => markMissing(item)} onHowTo={() => setMissingItem(item)} />
             ))}
           </ul>
-          <FeeCard caseValue={value} serviceId={s.id} />
           {!compact && (
-            <Card>
-              <h3 className="t-lg font-bold mb-3">{t('steps')}</h3>
-              <ol className="flex flex-col">
-                {(lang === 'ur' ? s.steps_ur : s.steps_en).map((step, i, all) => (
-                  <li key={step} className="flex gap-3">
-                    <span className="flex flex-col items-center">
-                      <span className="w-8 h-8 rounded-full bg-primary text-white num t-sm font-bold grid place-items-center shrink-0">{i + 1}</span>
-                      {i < all.length - 1 && <span aria-hidden className="w-0.5 flex-1 bg-line my-1" />}
-                    </span>
-                    <span className="t-base pb-3">{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </Card>
+            <div className="border-t border-line bg-bg/60 px-4 py-2 flex flex-col">
+              <details className="group">
+                <summary className="min-h-12 flex items-center justify-between gap-2 cursor-pointer list-none t-base font-bold">
+                  {t('steps')}
+                  <ChevronDown className="w-5 h-5 text-muted transition-transform duration-150 group-open:rotate-180" aria-hidden />
+                </summary>
+                <ol className="flex flex-col pb-2">
+                  {(lang === 'ur' ? s.steps_ur : s.steps_en).map((step, i, all) => (
+                    <li key={step} className="flex gap-3">
+                      <span className="flex flex-col items-center">
+                        <span className="w-7 h-7 rounded-full bg-primary text-white num t-sm font-bold grid place-items-center shrink-0">{i + 1}</span>
+                        {i < all.length - 1 && <span aria-hidden className="w-0.5 flex-1 bg-line my-1" />}
+                      </span>
+                      <span className="t-base pb-3">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <div className="border-t border-line py-2"><OfficeCard serviceId={s.id} /></div>
+              <div className="border-t border-line pt-1"><SourceLine sources={s.sources} lastVerified={s.last_verified} /></div>
+            </div>
           )}
-          <OfficeCard serviceId={s.id} />
-          <SourceLine sources={s.sources} lastVerified={s.last_verified} />
-        </div>
+        </section>
       ))}
 
       {!compact && (
@@ -145,30 +154,30 @@ function ChecklistItem({ item, next, onSnap, onMissing, onHowTo }: { item: Item;
   const { t, pick } = useLang()
   const bad = item.status === 'missing' || item.status === 'wrong_type' || item.status === 'expired'
   return (
-    <li className={`fade-up bg-surface rounded-[var(--radius-md)] p-3 flex gap-3 border-s-[6px] ${next ? 'border-s-primary' : STRIPE[item.status]}
-      ${next ? 'border-y-2 border-e-2 border-y-primary border-e-primary shadow-[0_8px_24px_rgb(15_92_77/.16)]' : 'border-y border-e border-y-line border-e-line'}`}>
+    <li className={`fade-up rounded-[var(--radius-md)] p-2 flex gap-3 border-s-4 ${next ? 'bg-pink-soft border-s-pink' : `${STRIPE[item.status]} border-s-transparent`}
+      [&+&]:mt-1`}>
       <SampleImage kind={item.sample} label={pick(item, 'name')} />
       <div className="flex-1 min-w-0 flex flex-col gap-1">
-        {next && <span className="eyebrow self-start rounded-full bg-night text-accent-bright px-3">{t('nextStep')}</span>}
-        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
-          <p className="t-lg font-bold">{pick(item, 'name')}</p>
-          <StatusBadge status={item.status} />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="t-base font-bold">{pick(item, 'name')}</p>
+          {next ? <span className="eyebrow rounded-full bg-night text-pink px-2">{t('nextStep')}</span>
+            : item.status !== 'unchecked' && <StatusBadge status={item.status} />}
         </div>
         <p className="t-sm text-muted">{item.optional && <>{t('optional')} · </>}{pick(item, 'why')}</p>
-        <div className="flex flex-wrap gap-2 mt-1">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
           {!READY.includes(item.status) && (
             <button type="button" onClick={onSnap}
-              className={`min-h-14 px-4 rounded-full t-base font-bold inline-flex items-center gap-2 transition-colors duration-150
-                ${next ? 'bg-primary text-white hover:bg-night' : 'border-2 border-primary text-primary hover:bg-primary-soft'}`}>
-              <Camera className="w-5 h-5" aria-hidden />{t('checkPhoto')}
+              className={`min-h-11 px-3 rounded-full t-sm font-bold inline-flex items-center gap-2 transition-colors duration-150
+                ${next ? 'bg-primary text-white hover:bg-night' : 'border border-primary/40 text-primary hover:bg-primary-soft'}`}>
+              <Camera className="w-4 h-4" aria-hidden />{t('checkPhoto')}
             </button>
           )}
           {item.status === 'unchecked' && (
-            <button type="button" onClick={onMissing} className="min-h-14 px-4 rounded-full text-muted underline underline-offset-4 t-base hover:text-ink">{t('dontHave')}</button>
+            <button type="button" onClick={onMissing} className="min-h-11 px-3 rounded-full text-muted underline underline-offset-4 t-sm hover:text-ink">{t('dontHave')}</button>
           )}
           {bad && item.get_service && (
-            <button type="button" onClick={onHowTo} className="min-h-14 px-4 rounded-full bg-danger text-white t-base font-bold inline-flex items-center gap-2">
-              <MapPin className="w-5 h-5" aria-hidden />{t('howToGet')}
+            <button type="button" onClick={onHowTo} className="min-h-11 px-3 rounded-full bg-danger text-white t-sm font-bold inline-flex items-center gap-2">
+              <MapPin className="w-4 h-4" aria-hidden />{t('howToGet')}
             </button>
           )}
         </div>
@@ -177,25 +186,22 @@ function ChecklistItem({ item, next, onSnap, onMissing, onHowTo }: { item: Item;
   )
 }
 
-function FeeCard({ caseValue, serviceId }: { caseValue: Case; serviceId: string }) {
+/** Fee and days as one pill in the task header. */
+function FeeStrip({ caseValue, serviceId }: { caseValue: Case; serviceId: string }) {
   const { t, pick } = useLang()
   const fee = caseValue.fees.find(f => f.service_id === serviceId)
   if (!fee) return null
   const row = fee.rows[0]
+  const label = row ? `${t('fee')} (${t((row.speed as 'normal' | 'urgent' | 'executive') ?? 'normal')}${fee.rows.length === 1 && row.variant ? ` · ${row.variant}` : ''})` : t('fee')
   return (
-    <Card className="flex items-center justify-between gap-3 bg-accent-soft border-transparent">
-      <div className="flex items-center gap-3">
-        <span className="w-12 h-12 rounded-full bg-surface text-warn grid place-items-center shrink-0"><Banknote className="w-6 h-6" aria-hidden /></span>
-        <div>
-        <p className="t-sm">{t('fee')} {row && <>({t((row.speed as 'normal' | 'urgent' | 'executive') ?? 'normal')}{fee.rows.length === 1 && row.variant ? ` · ${row.variant}` : ''})</>}</p>
-        {row
-          ? <p className="t-2xl font-bold num">{row.amount === 0 ? t('free0') : formatRs(row.amount)}</p>
-          : <p className="t-lg font-bold">{pick(fee, 'note') || t('feeVaries')}</p>}
-        {row && row.days > 0 && <p className="t-sm"><span className="num">{row.days}</span> {t('days')}</p>}
-        </div>
-      </div>
-      <p className="t-sm text-end">{t('payAtOffice')}</p>
-    </Card>
+    <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft ps-2 pe-3 min-h-10" title={`${label} · ${t('payAtOffice')}`}>
+      <Banknote className="w-5 h-5 text-warn shrink-0" aria-hidden />
+      <span className="sr-only">{label}</span>
+      {row
+        ? <><span className="t-lg font-bold num">{row.amount === 0 ? t('free0') : formatRs(row.amount)}</span>
+            {row.days > 0 && <span className="t-sm text-warn"><span className="num">{row.days}</span> {t('days')}</span>}</>
+        : <span className="t-sm font-bold">{pick(fee, 'note') || t('feeVaries')}</span>}
+    </p>
   )
 }
 
@@ -215,10 +221,10 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
   const byCity = async (city: string) => setUrl((await api.office(serviceId, null, city)).maps_url)
 
   return (
-    <Card className="flex gap-4 items-start">
+    <div className="flex gap-3 items-start">
       <MapDoodle />
-      <div className="flex-1 min-w-0 flex flex-col gap-2">
-      <p className="t-lg font-bold">{t('nearestOffice')}</p>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+      <p className="t-base font-bold">{t('nearestOffice')}</p>
       {url ? (
         <a href={url} target="_blank" rel="noreferrer" className="self-start min-h-11 px-4 rounded-full bg-primary text-white t-base font-bold inline-flex items-center gap-2">
           <Navigation className="w-5 h-5" aria-hidden />{t('directions')}
@@ -242,14 +248,14 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
         </div>
       )}
       </div>
-    </Card>
+    </div>
   )
 }
 
 /** Decorative street-map doodle with a pin (no real map, no API key). */
 function MapDoodle() {
   return (
-    <svg viewBox="0 0 64 64" className="w-16 h-16 shrink-0 rounded-[var(--radius-md)] bg-primary-soft" aria-hidden>
+    <svg viewBox="0 0 64 64" className="w-12 h-12 shrink-0 rounded-[var(--radius-md)] bg-primary-soft" aria-hidden>
       <path d="M0 22h64M0 44h64M20 0v64M44 0v64" stroke="#fff" strokeWidth="5" />
       <path d="M0 8l64 50" stroke="#fff" strokeWidth="3" />
       <path d="M32 14c-6 0-10 4.5-10 10 0 7.5 10 18 10 18s10-10.5 10-18c0-5.5-4-10-10-10z" fill="var(--color-danger)" />
