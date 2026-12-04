@@ -128,7 +128,18 @@ def ask(body: AskIn):
         "issues": [pii.mask(i) for i in fact["issues"]], "case_token": turn.case["token"] if turn.case else None,
     })
     return {"reply": reply, "transcript": transcript, "trace": turn.trace, "case": turn.case, "fact_check": fact,
-            "web_sources": turn.web_sources}
+            "web_sources": turn.web_sources, "details": _details(checked_ids, turn.web_answers)}
+
+
+def _details(service_ids: list[str], web_answers: list[str]) -> dict:
+    """The long-form answer shown under a reply (never read aloud): everything we hand-checked about each task,
+    with the full fee table, plus any full answer from official websites."""
+    services = []
+    for sid in service_ids[:3]:
+        s = kb.get_service(sid)
+        if s:
+            services.append({**kb.service_brief(s), "fees": s["fees"]})
+    return {"services": services, "web": web_answers}
 
 
 # ---------- Case ("My case" page) ----------

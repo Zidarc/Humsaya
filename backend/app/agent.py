@@ -185,6 +185,7 @@ class Turn:
         self.looked_up: list[str] = []
         self.case: dict | None = None
         self.web_sources: list[dict] = []
+        self.web_answers: list[str] = []  # full grounded answers, shown as "Full answer" (not read aloud)
 
     def _log(self, tool: str, args: dict, ok: bool, label: tuple[str, str] = ("", "")) -> None:
         en, ur = TOOL_LABELS[tool]
@@ -265,6 +266,8 @@ class Turn:
             log.warning("official search failed: %s", exc.code)
             result = {"found": False, "error": "search is unavailable right now"}
         self.web_sources += [s for s in result.get("sources", []) if s not in self.web_sources]
+        if result.get("found"):
+            self.web_answers.append(result["answer"])
         self._log("search_official_sites", {"question": question}, result["found"])
         return result
 

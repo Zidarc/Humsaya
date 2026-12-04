@@ -53,6 +53,11 @@ export type ServiceBrief = CaseService & {
 
 export type ToolCall = { tool: string; ok: boolean; label_en: string; label_ur: string }
 
+export type Details = {
+  services: (ServiceBrief & { agency: string; documents: { name_en: string; name_ur: string; optional: boolean }[]; fees: FeeRow[] })[]
+  web: string[]
+}
+
 export type AskResult = {
   reply: string
   transcript: string | null
@@ -60,6 +65,7 @@ export type AskResult = {
   case: Case | null
   fact_check: FactCheck
   web_sources: Source[]
+  details: Details
 }
 
 export type Msg = { role: 'user' | 'agent'; text: string }

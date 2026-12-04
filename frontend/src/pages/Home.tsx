@@ -3,15 +3,15 @@ import {
   MapPin, Mic, MicOff, Plane, Play, Search, Send, ShieldCheck, Square, TriangleAlert, XCircle,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type Source, type Status, type ToolCall } from '../api'
+import { api, ApiError, type Case, type Details, type FactCheck, type ServiceBrief, type Source, type Status, type ToolCall } from '../api'
 import { blobToBase64, listen, speak, stopSpeaking, type Listening } from '../audio'
 import { Avatar, type Mood } from '../components/Avatar'
 import { CaseView, shrink } from '../components/CaseView'
-import { FactCheckBadge, Notice, TopBar } from '../components/ui'
-import { formatDate, useLang, type Key } from '../i18n'
+import { FactCheckBadge, Notice, SourceLine, TopBar } from '../components/ui'
+import { formatDate, formatRs, useLang, type Key } from '../i18n'
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking'
-type Entry = { role: 'user' | 'agent'; text: string; image?: string; trace?: ToolCall[]; fact?: FactCheck; sources?: Source[] }
+type Entry = { role: 'user' | 'agent'; text: string; image?: string; trace?: ToolCall[]; fact?: FactCheck; sources?: Source[]; details?: Details }
 
 const DOC_NAME: Record<string, [string, string]> = {
   cnic: ['شناختی کارڈ', 'a CNIC'], crc: ['ب فارم', 'a B-form'], birth_certificate: ['پیدائش کا سرٹیفکیٹ', 'a birth certificate'],
@@ -45,10 +45,19 @@ export default function Home() {
   const [live, setLive] = useState('') // words heard so far while listening
   const [voicePending, setVoicePending] = useState(false) // audio sent, transcript not back yet
   const rec = useRef<Listening | null>(null)
+  const cancelled = useRef(false)
+  const [secs, setSecs] = useState(0) // listening timer
   const started = entries.length > 0
 
   // Scroll to the very end (past the dock), so the newest message sits right above it
   useEffect(() => { if (entries.length) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }) }, [entries, phase, live])
+
+  useEffect(() => {
+    if (phase !== 'listening') return
+    setSecs(0)
+    const id = setInterval(() => setSecs(s => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [phase])
 
   const greeting = (): Entry => ({ role: 'agent', text: t('greeting') })
 
@@ -64,7 +73,7 @@ export default function Home() {
       })
       const next: Entry[] = [...p.messages]
       if (res.transcript) next.push({ role: 'user', text: res.transcript })
-      next.push({ role: 'agent', text: res.reply, trace: res.trace, fact: res.fact_check, sources: res.web_sources })
+      next.push({ role: 'agent', text: res.reply, trace: res.trace, fact: res.fact_check, sources: res.web_sources, details: res.details })
       setEntries(next)
       if (res.case) setCaseValue(res.case)
       setPhase('speaking')
@@ -88,12 +97,12 @@ export default function Home() {
     void send({ messages })
   }
 
-  // One button: tap to talk, tap again to send early, tap while it talks to interrupt and talk.
+  // Tap the mic to talk (also while Hamna is talking: she stops and listens). The listening bar has Cancel and Send.
   async function onSpeak() {
-    if (phase === 'listening') { rec.current?.stop(); return }
-    if (phase === 'thinking') return
+    if (phase === 'listening' || phase === 'thinking') return
     if (phase === 'speaking') stopSpeaking()
     setError(null)
+    cancelled.current = false
     try {
       const l = await listen(lang, setLive)
       rec.current = l
@@ -102,7 +111,8 @@ export default function Home() {
       const heard = await l.done
       rec.current = null
       setLive('')
-      if (heard.audio) void send({ messages: base(), audio: await blobToBase64(heard.audio) })
+      if (cancelled.current) setPhase('idle')
+      else if (heard.audio) void send({ messages: base(), audio: await blobToBase64(heard.audio) })
       else if (heard.text) sendText(heard.text)
       else { setPhase('idle'); setError({ key: 'didntCatch' }) }
     } catch {
@@ -166,13 +176,12 @@ export default function Home() {
           type="button"
           onClick={onSpeak}
           disabled={mic !== 'ok'}
-          aria-label={phase === 'speaking' || phase === 'listening' ? t('tapToStop') : t('speak')}
+          aria-label={t('speak')}
           className={`${size === 'lg' ? 'w-28 h-28' : 'w-16 h-16'} rounded-full ${phase === 'listening' ? 'bg-pink' : 'bg-accent-bright'} text-ink grid place-items-center
             shadow-[0_0_0_10px_rgb(245_184_61/.16),0_10px_30px_rgb(0_0_0/.35)] transition-transform duration-150 hover:scale-105 active:scale-95
             disabled:bg-night-2 disabled:text-on-night-muted disabled:shadow-none disabled:hover:scale-100`}
         >
           {mic !== 'ok' ? <MicOff className="w-10 h-10" aria-hidden />
-            : phase === 'speaking' || phase === 'listening' ? <Square className="w-9 h-9" fill="currentColor" aria-hidden />
             : <Mic className={size === 'lg' ? 'w-12 h-12' : 'w-8 h-8'} strokeWidth={2.25} aria-hidden />}
         </button>
       </div>
@@ -326,13 +335,30 @@ export default function Home() {
                 <span className="inline-flex items-center gap-1 text-primary">{t('open')}<ArrowLeft className="w-5 h-5 ltr:rotate-180" aria-hidden /></span>
               </a>
             )}
+            {phase === 'listening' ? (
+              /* Listening bar: red dot, timer, live words, Cancel and Send (the mic itself never turns into a stop button) */
+              <div className="flex items-center gap-3 rounded-[var(--radius-md)] bg-night-2 ring-2 ring-[#ff5a5a]/60 ps-4 pe-2 min-h-16">
+                <span aria-hidden className="w-3 h-3 rounded-full bg-[#ff5a5a] shrink-0 pulse-dot" />
+                <span className="num font-bold t-base shrink-0">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span>
+                <span className="flex-1 min-w-0 truncate t-sm text-on-night-muted" aria-live="polite">{live ? <Text text={live} /> : t('listenHint')}</span>
+                <button type="button" onClick={() => { cancelled.current = true; rec.current?.stop() }}
+                  className="min-h-11 px-3 rounded-full t-sm font-bold text-on-night hover:bg-night">{t('cancel')}</button>
+                <button type="button" onClick={() => rec.current?.stop()} aria-label={t('send')}
+                  className="min-h-12 min-w-12 rounded-[var(--radius-md)] bg-pink text-ink grid place-items-center hover:brightness-105">
+                  <Send className="w-5 h-5 rtl:-scale-x-100" aria-hidden />
+                </button>
+              </div>
+            ) : (
             <div className="flex items-center gap-4 px-1">
               {speakButton('md')}
               <div className="flex-1 min-w-0" aria-live="polite">
                 <p className="t-lg font-bold truncate">{t(statusKey)}</p>
-                <p className="t-sm text-on-night-muted truncate">
-                  {phase === 'listening' ? t('tapToStop') : phase === 'speaking' ? t('tapToInterrupt') : phase === 'idle' ? t('tapToTalk') : '\u00a0'}
-                </p>
+                {phase === 'speaking' ? (
+                  <button type="button" onClick={() => { stopSpeaking(); setPhase('idle') }}
+                    className="min-h-9 -ms-1 px-2 rounded-full t-sm text-on-night-muted inline-flex items-center gap-1.5 hover:bg-night-2 hover:text-on-night">
+                    <Square className="w-3.5 h-3.5" fill="currentColor" aria-hidden />{t('stopAudio')}
+                  </button>
+                ) : <p className="t-sm text-on-night-muted truncate">{phase === 'idle' ? t('tapToTalk') : '\u00a0'}</p>}
               </div>
               <button type="button" onClick={() => setTyping(v => !v)} aria-label={t('typeInstead')} aria-pressed={typing}
                 className="min-h-12 min-w-12 rounded-full border border-on-night-muted/40 grid place-items-center hover:bg-night-2 aria-pressed:bg-night-2 aria-pressed:border-pink">
@@ -345,6 +371,7 @@ export default function Home() {
                   onChange={e => { void sendPhoto(e.target.files?.[0]); e.target.value = '' }} />
               </label>
             </div>
+            )}
             {typing && textForm}
           </div>
         </section>
@@ -511,8 +538,77 @@ function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
               ))}
             </div>
             {!!entry.trace?.length && <ToolTrace trace={entry.trace} open={latest && matchMedia('(min-width: 1024px)').matches} />}
+            {entry.details && (entry.details.services.length > 0 || entry.details.web.length > 0) && <FullAnswer details={entry.details} />}
         </div>
       </div>
     </div>
+  )
+}
+
+/** The long answer (like a government website's page): shown on request, never read aloud. All from the hand-checked KB. */
+function FullAnswer({ details }: { details: Details }) {
+  const { t, pick, lang } = useLang()
+  const speeds = ['normal', 'urgent', 'executive'] as const
+  return (
+    <details className="group w-full">
+      <summary className="min-h-10 flex items-center gap-2 cursor-pointer list-none t-sm font-bold text-primary w-fit">
+        <ListChecks className="w-4 h-4" aria-hidden />{t('fullAnswer')}
+        <ChevronDown className="w-4 h-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="flex flex-col gap-5 pt-2 pb-1">
+        {details.services.map(s => {
+          const variants = [...new Set(s.fees.map(f => f.variant))]
+          const cols = speeds.filter(sp => s.fees.some(f => f.speed === sp))
+          return (
+            <section key={s.id} className="flex flex-col gap-2">
+              <h3 className="t-lg font-bold">{pick(s, 'name')} <span className="t-sm text-muted latin font-normal">· {s.agency}</span></h3>
+              <p className="t-sm">{pick(s, 'summary')}</p>
+              <h4 className="eyebrow text-pink-deep">{t('papers')}</h4>
+              <ul className="list-disc ps-5 t-sm">
+                {s.documents.map(d => <li key={d.name_en}>{pick(d, 'name')}{d.optional && <span className="text-muted"> ({t('optional')})</span>}</li>)}
+              </ul>
+              {cols.length > 0 && (
+                <>
+                  <h4 className="eyebrow text-pink-deep">{t('fee')}</h4>
+                  <div className="overflow-x-auto rounded-[var(--radius-sm)] border border-line">
+                    <table className="w-full t-sm text-start">
+                      <thead className="bg-sunk">
+                        <tr>
+                          <th className="px-2 py-1 text-start font-bold">{t('type')}</th>
+                          {cols.map(sp => <th key={sp} className="px-2 py-1 text-start font-bold">{t(sp)}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {variants.map(v => (
+                          <tr key={v} className="border-t border-line">
+                            <td className="px-2 py-1 latin">{v || '—'}</td>
+                            {cols.map(sp => {
+                              const f = s.fees.find(x => x.variant === v && x.speed === sp)
+                              return <td key={sp} className="px-2 py-1 whitespace-nowrap">{f ? <><span className="num font-bold">{f.amount === 0 ? t('free0') : formatRs(f.amount)}</span><br /><span className="text-muted"><span className="num">{f.days}</span> {t('days')}</span></> : '—'}</td>
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+              {pick(s, 'fee_note') && <p className="t-sm text-muted">{pick(s, 'fee_note')}</p>}
+              <h4 className="eyebrow text-pink-deep">{t('steps')}</h4>
+              <ol className="list-decimal ps-5 t-sm flex flex-col gap-1">
+                {(lang === 'ur' ? s.steps_ur : s.steps_en).map(step => <li key={step}>{step}</li>)}
+              </ol>
+              <SourceLine sources={s.sources} lastVerified={s.last_verified} />
+            </section>
+          )
+        })}
+        {details.web.map((w, i) => (
+          <section key={i} className="flex flex-col gap-1">
+            <h4 className="eyebrow text-pink-deep">{t('fromWeb')}</h4>
+            <p lang="en" dir="ltr" className="t-sm whitespace-pre-line">{w}</p>
+          </section>
+        ))}
+      </div>
+    </details>
   )
 }

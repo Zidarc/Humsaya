@@ -151,6 +151,8 @@ def test_ask_builds_case_and_logs_masked(api, monkeypatch):
     case = api.get(f"/api/case/{token}").json()
     assert case["items"][0]["key"] == "cnic_renewal.old_cnic"
     assert case["fees"][0]["rows"][0]["amount"] == 400
+    details = body["details"]["services"][0]  # long form: full fee table, not just the chosen speed
+    assert details["id"] == "cnic_renewal" and {f["speed"] for f in details["fees"]} == {"normal", "urgent", "executive"}
     logged = main.store.recent_conversations()[0]
     assert "1234567" not in logged["question"] and logged["case_token"] == token
 

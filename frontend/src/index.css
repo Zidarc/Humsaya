@@ -68,6 +68,8 @@ body { margin: 0; min-height: 100dvh; }
 
 @keyframes ring-pulse { 0% { transform: scale(1); opacity: .8 } 100% { transform: scale(1.35); opacity: 0 } }
 .pulse-ring { animation: ring-pulse 1.2s ease-out infinite; }
+@keyframes dot-blink { 50% { opacity: .25 } }
+.pulse-dot { animation: dot-blink 1s ease-in-out infinite; }
 @keyframes spin { to { transform: rotate(360deg) } }
 .spin { animation: spin 1s linear infinite; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
@@ -105,7 +107,7 @@ body { margin: 0; min-height: 100dvh; }
 .ring-value { stroke: var(--color-accent-bright); transition: stroke-dashoffset 400ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-ring, .spin, .fade-up, .avatar *, .ring-value { animation: none !important; transition: none !important; }
+  .pulse-ring, .pulse-dot, .spin, .fade-up, .avatar *, .ring-value { animation: none !important; transition: none !important; }
 }
 
 /* Custom scrollbar: slim, rounded, primary thumb that turns pink on hover */
