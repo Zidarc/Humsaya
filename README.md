@@ -8,7 +8,7 @@ Built for the **DevFest Pakistan 2026 Buildathon: "Agents of Change"**.
 
 > Humsaya is an independent project, **not a government service**. Information comes from official government websites, with links. Always confirm at the office.
 
-**Live demo:** _coming soon (Cloud Run)_
+**Live demo:** <https://humsaya-680801698713.asia-south1.run.app>
 
 | Ask (Urdu, mobile) | Conversation | Your checklist |
 |---|---|---|
@@ -82,7 +82,7 @@ npm run dev                   # http://localhost:5173 (proxies /api to :8000)
 ```
 Or build the frontend once (`npm run build`) and open <http://localhost:8000>: the backend serves it.
 
-Tests: `cd backend; .venv\Scripts\python -m pytest` (38 tests, no API key needed). Frontend type-check + build: `cd frontend; npm run build`.
+Tests: `cd backend; .venv\Scripts\python -m pytest` (44 tests, no API key needed). Frontend type-check + build: `cd frontend; npm run build`.
 
 Agent test set: 30 real questions (Urdu, Roman Urdu, English) in `backend/eval/questions.json`. Score the live agent with `cd backend; .venv\Scripts\python -m eval.run_eval` (needs the API key).
 
