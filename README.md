@@ -30,7 +30,7 @@ Finding out how to do a government task in Pakistan (CNIC, B-form, passport, dom
 - **Any other government question**: answered only from **official government websites** (Google Search grounding, filtered to the official directory and `.gov.pk`-type domains), with links, always marked "confirm at the office".
 - **Read aloud** in a natural female Urdu or English voice (Google Cloud Text-to-Speech, Chirp 3 HD; set `TTS_VOICE` to change it; browser voice as a fallback) for people who can't read the screen.
 - **My case page**: a shareable link to show at the counter, send on WhatsApp, or copy.
-- **Official websites directory**: 195 federal, provincial and regulatory sites by category.
+- **Official websites directory**: 194 federal, provincial and regulatory sites by category.
 - **Admin dashboard** (`/admin`): conversations (CNIC and phone numbers masked), top tasks, fact-checker flags.
 - **Friendly errors**: a custom 404 page, a crash screen with Reload, an offline banner, and plain-language messages for every server error code.
 - **Accessible**: WCAG 2.1 AA colours, 44–56 px touch targets, visible focus, `aria-live` status, works without the mic, respects reduced motion.
@@ -55,7 +55,7 @@ The conversation agent is fast and short-spoken; the fact-checker is slow and ca
 
 ## Knowledge base
 - `backend/data/services.json`: 8 tasks with documents, fees, steps and source links. **Verified on 4 Dec 2026** against NADRA's fee structure and service pages (CNIC new / renewal, B-form) and DGI&P's passport page (adult and child passport). Birth certificate, domicile and BISP are marked **unverified**, so the agent tells people to confirm at the office.
-- `backend/data/sources.json`: the 195 official websites, rebuilt with `python scripts/fetch_sources.py`.
+- `backend/data/sources.json`: the 194 official websites, rebuilt with `python scripts/fetch_sources.py`.
 
 ## Tech stack
 | Layer | Tech |
@@ -84,17 +84,17 @@ npm run dev                   # http://localhost:5173 (proxies /api to :8000)
 ```
 Or build the frontend once (`npm run build`) and open <http://localhost:8000>: the backend serves it.
 
-Tests: `cd backend; .venv\Scripts\python -m pytest` (45 tests, no API key needed). Frontend type-check + build: `cd frontend; npm run build`.
+Tests: `cd backend; .venv\Scripts\python -m pytest` (52 tests, no API key needed). Frontend type-check + build: `cd frontend; npm run build`.
 
 Agent test set: 30 real questions (Urdu, Roman Urdu, English) in `backend/eval/questions.json`. Score the live agent with `cd backend; .venv\Scripts\python -m eval.run_eval` (needs the API key).
 
 ## Deploy to Cloud Run
 ```powershell
-gcloud run deploy humsaya --source . --region asia-south1 --allow-unauthenticated `
+gcloud run deploy humsaya --source . --region asia-south1 --allow-unauthenticated --max-instances 3 `
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=<project-id>,GOOGLE_CLOUD_LOCATION=global,USE_FIRESTORE=1 `
   --set-secrets ADMIN_PASSWORD=humsaya-admin:latest
 ```
-Enable the Vertex AI, Cloud Run, Cloud Build and Firestore APIs first, and create a Firestore database in Native mode.
+Enable the Vertex AI, Cloud Run, Cloud Build, Firestore, Cloud Text-to-Speech and Places API (New) APIs first, and create a Firestore database in Native mode.
 
 ## Privacy
 - Free, and never asks for a CNIC number, phone number, PIN, OTP or payment.

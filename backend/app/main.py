@@ -11,7 +11,7 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
@@ -31,23 +31,49 @@ DIDNT_CATCH = {"ur": "معاف کیجیے، آواز صاف نہیں آئی۔ د
 
 RATE_LIMIT = int(os.getenv("RATE_LIMIT", "40"))  # AI requests per IP per window
 RATE_WINDOW = 600
+ADMIN_LIMIT = 10  # admin password attempts per IP per window
 _hits: dict[str, deque] = defaultdict(deque)
+_admin_hits: dict[str, deque] = defaultdict(deque)
 
 
 @app.middleware("http")
 async def limit_ai_calls(request: Request, call_next):
     """Every AI call spends credits, so cap them per visitor.
     shortcut: in-memory per instance; move to Firestore/Redis if Cloud Run scales past a few instances."""
-    if request.method == "POST" and request.url.path.startswith(("/api/ask", "/api/tts", "/api/case/", "/api/photo")):
-        forwarded = request.headers.get("x-forwarded-for", "")
-        ip = forwarded.split(",")[-1].strip() or (request.client.host if request.client else "?")  # last hop = added by Google
-        now, hits = time.monotonic(), _hits[ip]
-        while hits and now - hits[0] > RATE_WINDOW:
-            hits.popleft()
-        if len(hits) >= RATE_LIMIT:
-            return JSONResponse({"error": "rate_limited"}, status_code=429)
-        hits.append(now)
+    path = request.url.path
+    if path.startswith("/api/admin"):  # stops password guessing
+        book, cap = _admin_hits, ADMIN_LIMIT
+    elif path.startswith("/api/office") or (  # office is a GET but calls the paid Places API
+            request.method == "POST" and path.startswith(("/api/ask", "/api/tts", "/api/case/", "/api/photo"))):
+        book, cap = _hits, RATE_LIMIT
+    else:
+        return await call_next(request)
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip = forwarded.split(",")[-1].strip() or (request.client.host if request.client else "?")  # last hop = added by Google
+    now = time.monotonic()
+    if len(book) > 10_000:  # forget visitors whose window has passed, so memory doesn't grow forever
+        for k in [k for k, v in book.items() if not v or now - v[-1] > RATE_WINDOW]:
+            del book[k]
+    hits = book[ip]
+    while hits and now - hits[0] > RATE_WINDOW:
+        hits.popleft()
+    if len(hits) >= cap:
+        return JSONResponse({"error": "rate_limited"}, status_code=429)
+    hits.append(now)
     return await call_next(request)
+
+
+CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; "
+       "connect-src 'self'; frame-ancestors 'none'")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update({"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
+                             "X-Frame-Options": "DENY", "Content-Security-Policy": CSP})
+    return response
 
 
 @app.exception_handler(agent.AINotConfigured)
@@ -93,7 +119,7 @@ class AskIn(BaseModel):
     messages: list[Message] = Field(default_factory=list, max_length=40)
     lang: Literal["ur", "en"] = "ur"
     location: Location | None = None
-    audio_base64: str | None = None
+    audio_base64: str | None = Field(None, max_length=4_200_000)  # 3 MB of audio as base64
     audio_mime: Literal["audio/wav", "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4"] = "audio/wav"
 
 
@@ -225,7 +251,7 @@ async def check_photo(image: UploadFile = File(...), token: str = Form("")):
 
 
 @app.get("/api/office")
-def office(service_id: str, lat: float | None = None, lng: float | None = None, city: str = "", lang: Literal["ur", "en"] = "ur"):
+def office(service_id: str, lat: float | None = None, lng: float | None = None, city: str = Query("", max_length=60), lang: Literal["ur", "en"] = "ur"):
     if not kb.get_service(service_id):
         raise HTTPException(404, {"error": "service_not_found"})
     link = kb.office_link(service_id, lat, lng, city)
@@ -279,7 +305,7 @@ def health():
 @app.get("/api/admin/summary")
 def admin_summary(x_admin_password: str = Header(default="")):
     expected = os.getenv("ADMIN_PASSWORD", "")
-    if not expected or not hmac.compare_digest(x_admin_password, expected):
+    if not expected or not hmac.compare_digest(x_admin_password.encode(), expected.encode()):
         raise HTTPException(401, {"error": "wrong_password"})
     rows = store.recent_conversations()
     today = now_iso()[:10]
@@ -296,7 +322,7 @@ def admin_summary(x_admin_password: str = Header(default="")):
 
 # ---------- Web app (built frontend) ----------
 
-@app.get("/{path:path}", include_in_schema=False)
+@app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def web(path: str):
     if path.startswith("api/"):
         raise HTTPException(404, {"error": "not_found"})

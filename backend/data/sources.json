@@ -606,7 +606,7 @@
   {
    "name": "Sui Northern Gas Pipelines Ltd",
    "domain": "sngpl.com.pk",
-   "url": "https://sngpl.com.pk/",
+   "url": "https://www.sngpl.com.pk/",
    "category": "Utilities",
    "category_id": "utilities",
    "pages_indexed_by_askpakistan": 268
@@ -1046,7 +1046,7 @@
   {
    "name": "Government of the Punjab",
    "domain": "punjab.gov.pk",
-   "url": "https://punjab.gov.pk/core/install.php",
+   "url": "https://punjab.gov.pk/",
    "category": "Punjab",
    "category_id": "provincial-punjab",
    "pages_indexed_by_askpakistan": 188
@@ -1522,14 +1522,6 @@
    "category": "Islamabad Capital Territory",
    "category_id": "islamabad",
    "pages_indexed_by_askpakistan": 68
-  },
-  {
-   "name": "Metropolitan Corporation Islamabad",
-   "domain": "mci.gov.pk",
-   "url": "https://mci.gov.pk/",
-   "category": "Islamabad Capital Territory",
-   "category_id": "islamabad",
-   "pages_indexed_by_askpakistan": 18
   },
   {
    "name": "Ministry of Foreign Affairs",

@@ -184,7 +184,7 @@ export function useLang() {
 
 /** Which script a piece of text is mostly in (by letters, so an Urdu comma in an English address doesn't count). */
 export function scriptLang(text: string): Lang {
-  const urdu = (text.match(/[ء-يٰ-ۓ]/g) ?? []).length
+  const urdu = (text.match(/[\u0621-\u064A\u0671-\u06D3]/g) ?? []).length
   const latin = (text.match(/[A-Za-z]/g) ?? []).length
   return urdu > latin ? 'ur' : 'en'
 }

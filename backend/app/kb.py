@@ -94,9 +94,9 @@ def known_fee_amounts(service_ids: list[str]) -> set[int]:
 
 
 def office_link(service_id: str, lat: float | None = None, lng: float | None = None, city: str = "") -> dict:
-    """A Google Maps search for the right kind of office near the user. We don't keep our own
-    office list, so we never show a made-up address.
-    shortcut: Maps search link instead of the Places API; upgrade when a Maps key is set."""
+    """A Google Maps search for the right kind of office near the user, plus the query that
+    agent.nearby_offices sends to the Places API. We don't keep our own office list, so we never
+    show a made-up address; the link still works when Places is down."""
     s = get_service(service_id)
     query = s["office"]["query"] if s else "government office"
     if lat is not None and lng is not None:

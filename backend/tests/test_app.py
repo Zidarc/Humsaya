@@ -127,6 +127,7 @@ def test_judge(item, reading, expected):
 def api(monkeypatch):
     monkeypatch.setattr(main, "store", main.make_store())
     main._hits.clear()
+    main._admin_hits.clear()
     monkeypatch.setattr(agent, "fact_check", lambda reply, ids: {"status": "verified", "issues": []})
     return TestClient(main.app)
 
@@ -197,10 +198,29 @@ def test_admin_needs_password(api, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "s3cret")
     assert api.get("/api/admin/summary").status_code == 401
     assert api.get("/api/admin/summary", headers={"X-Admin-Password": "s3cret"}).json()["total"] == 0
+    assert api.get("/api/admin/summary", headers={"X-Admin-Password": "é".encode()}).status_code == 401  # non-ASCII, not a 500
+
+
+def test_admin_password_attempts_are_capped(api, monkeypatch):
+    monkeypatch.setenv("ADMIN_PASSWORD", "s3cret")
+    codes = [api.get("/api/admin/summary", headers={"X-Admin-Password": "guess"}).status_code for _ in range(main.ADMIN_LIMIT + 1)]
+    assert codes[-2:] == [401, 429]
+
+
+def test_head_and_security_headers(api):
+    r = api.head("/")
+    assert r.status_code != 405
+    assert r.headers["X-Content-Type-Options"] == "nosniff" and "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
+
+
+def test_rate_limit_forgets_old_visitors(api, monkeypatch):
+    main._hits.update({f"9.9.{i // 256}.{i % 256}": main.deque([-1e9]) for i in range(10_001)})
+    api.post("/api/tts", json={"text": "x"})
+    assert len(main._hits) < 10
 
 
 def test_sources_and_services(api):
-    assert len(api.get("/api/sources").json()["sites"]) == 195
+    assert len(api.get("/api/sources").json()["sites"]) == 194
     assert {s["id"] for s in api.get("/api/services").json()} >= {"cnic_renewal", "b_form"}
 
 
@@ -289,6 +309,11 @@ def test_rate_limit_per_visitor(api, monkeypatch):
     assert codes == [200, 200, 429]
     assert api.post("/api/ask", json=body, headers={"X-Forwarded-For": "2.2.2.2"}).status_code == 200
     assert api.get("/api/services").status_code == 200  # reads are not limited
+    monkeypatch.setattr(agent, "nearby_offices", lambda *a: [])
+    office = [api.get("/api/office", params={"service_id": "cnic_renewal", "city": "Lahore"},
+                      headers={"X-Forwarded-For": "3.3.3.3"}).status_code for _ in range(3)]
+    assert office == [200, 200, 429]  # office calls the paid Places API, so it counts too
+    assert api.get("/api/office", params={"service_id": "cnic_renewal", "city": "x" * 61}).status_code == 400
 
 
 def test_busy_model_falls_back_and_resets_turn(monkeypatch):

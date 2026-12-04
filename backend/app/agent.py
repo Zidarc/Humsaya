@@ -1,7 +1,7 @@
 """The two agents and the AI helpers.
 
 1. Conversation agent: Gemini with tools (lookup_service, calc_fee, find_nearest_office,
-   make_checklist). It may only state facts that a tool returned.
+   make_checklist, search_official_sites). It may only state facts that a tool returned.
 2. Fact-checker agent: re-reads every reply against the knowledge base before the user
    sees the badge, plus a deterministic check that every fee figure exists in the KB.
 Plus: speech-to-text for voice input, a document reader for photos, and read-aloud (TTS).

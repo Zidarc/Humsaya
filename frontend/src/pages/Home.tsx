@@ -540,7 +540,7 @@ function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <button type="button" onClick={() => speak(entry.text, lang)}
                 className="min-h-10 ps-2 pe-3 rounded-full bg-primary-soft text-primary t-sm font-bold inline-flex items-center gap-1.5 hover:bg-primary hover:text-white transition-colors duration-150">
-                <Play className="w-4 h-4 rtl:-scale-x-100" fill="currentColor" aria-hidden />{t('listen')}
+                <Play className="w-4 h-4" fill="currentColor" aria-hidden />{t('listen')}
               </button>
               {entry.fact && <FactCheckBadge fact={entry.fact} />}
               {entry.sources?.map(s => (
