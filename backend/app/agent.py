@@ -8,6 +8,7 @@ Plus: speech-to-text for voice input, a document reader for photos, and read-alo
 """
 import base64
 import logging
+import math
 import os
 import re
 import secrets
@@ -391,17 +392,59 @@ def match_item(items: list[dict], reading: DocReading) -> dict | None:
 
 # ---------- Voice out ----------
 
-_tts_session: AuthorizedSession | None = None
+_google: AuthorizedSession | None = None
+
+
+def google_session() -> AuthorizedSession:
+    """HTTP session signed in with the server's Google credentials (Cloud Run service account): no API keys."""
+    global _google
+    if _google is None:
+        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        _google = AuthorizedSession(creds)
+    return _google
 
 
 def speak(text: str, lang: str) -> bytes:
-    """MP3 bytes from Cloud Text-to-Speech, signed in with the server's Google credentials."""
-    global _tts_session
-    if _tts_session is None:
-        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
-        _tts_session = AuthorizedSession(creds)
+    """MP3 bytes from Cloud Text-to-Speech."""
     code, name = TTS_VOICES[lang]
-    r = _tts_session.post("https://texttospeech.googleapis.com/v1/text:synthesize", timeout=20, json={
+    r = google_session().post("https://texttospeech.googleapis.com/v1/text:synthesize", timeout=20, json={
         "input": {"text": text}, "voice": {"languageCode": code, "name": name}, "audioConfig": {"audioEncoding": "MP3"}})
     r.raise_for_status()
     return base64.b64decode(r.json()["audioContent"])
+
+
+
+# ---------- Nearest offices (Google Places API, real names, hours and distance) ----------
+
+PLACE_FIELDS = ",".join(f"places.{f}" for f in [
+    "displayName", "formattedAddress", "location", "currentOpeningHours.openNow",
+    "regularOpeningHours.weekdayDescriptions", "googleMapsUri", "nationalPhoneNumber", "rating"])
+
+
+def _km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Straight-line distance (haversine)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lng2 - lng1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(a))
+
+
+def nearby_offices(query: str, lat: float | None, lng: float | None, city: str, lang: str) -> list[dict]:
+    """Up to 3 real offices from Google Places, nearest first when we know where the user is."""
+    body: dict = {"textQuery": query if lat is not None else f"{query} in {city or 'Pakistan'}", "pageSize": 3, "languageCode": lang}
+    if lat is not None and lng is not None:
+        body["locationBias"] = {"circle": {"center": {"latitude": lat, "longitude": lng}, "radius": 20000.0}}
+    r = google_session().post("https://places.googleapis.com/v1/places:searchText", json=body, timeout=10,
+                              headers={"X-Goog-FieldMask": PLACE_FIELDS})
+    r.raise_for_status()
+    offices = []
+    for p in r.json().get("places", []):
+        loc = p.get("location")
+        offices.append({
+            "name": p.get("displayName", {}).get("text", ""), "address": p.get("formattedAddress", ""),
+            "open_now": p.get("currentOpeningHours", {}).get("openNow"),
+            "hours": p.get("regularOpeningHours", {}).get("weekdayDescriptions", []),
+            "maps_url": p.get("googleMapsUri"), "phone": p.get("nationalPhoneNumber"), "rating": p.get("rating"),
+            "km": round(_km(lat, lng, loc["latitude"], loc["longitude"]), 1) if lat is not None and lng is not None and loc else None,
+        })
+    return sorted(offices, key=lambda o: o["km"] if o["km"] is not None else 0)
+

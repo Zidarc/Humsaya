@@ -348,3 +348,17 @@ def test_chat_photo_ticks_the_matching_paper_or_judges_alone(api, monkeypatch):
     r = api.post("/api/photo", files=photo, data={"token": token}).json()
     assert r["status"] == "expired_ok" and r["item_key"] == "cnic_renewal.old_cnic"
     assert next(i for i in main.store.get_case(token)["items"] if i["key"] == r["item_key"])["status"] == "expired_ok"
+
+
+def test_office_lists_nearest_places_and_survives_places_failure(api, monkeypatch):
+    class Resp:
+        def raise_for_status(self): pass
+        def json(self): return {"places": [
+            {"displayName": {"text": "Far NRC"}, "location": {"latitude": 31.60, "longitude": 74.36}, "currentOpeningHours": {"openNow": True}},
+            {"displayName": {"text": "Near NRC"}, "location": {"latitude": 31.53, "longitude": 74.36}, "regularOpeningHours": {"weekdayDescriptions": ["Monday: 8 AM – 4 PM"]}}]}
+    monkeypatch.setattr(agent, "google_session", lambda: SimpleNamespace(post=lambda *a, **k: Resp()))
+    r = api.get("/api/office", params={"service_id": "cnic_renewal", "lat": 31.52, "lng": 74.36}).json()
+    assert [p["name"] for p in r["places"]] == ["Near NRC", "Far NRC"] and r["places"][0]["km"] < 2 and r["maps_url"]
+    monkeypatch.setattr(agent, "google_session", lambda: (_ for _ in ()).throw(RuntimeError("no creds")))
+    r = api.get("/api/office", params={"service_id": "cnic_renewal", "city": "Lahore"}).json()
+    assert r["places"] == [] and "Lahore" in r["maps_url"]

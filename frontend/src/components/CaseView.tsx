@@ -1,6 +1,6 @@
-import { Banknote, Camera, CheckCircle2, ChevronDown, Circle, Copy, FileText, ImageUp, MapPin, MessageCircle, Navigation, Volume2, XCircle } from 'lucide-react'
+import { Banknote, Camera, CheckCircle2, ChevronDown, Circle, Clock, Copy, FileText, ImageUp, Loader2, MapPin, MessageCircle, Navigation, Phone, Volume2, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { api, ApiError, type Case, type Item, type ServiceBrief, type Status } from '../api'
+import { api, ApiError, type Case, type Item, type Place, type ServiceBrief, type Status } from '../api'
 import { speak } from '../audio'
 import { formatRs, useLang } from '../i18n'
 import { SampleDrawing, SampleImage } from './SampleImage'
@@ -207,48 +207,98 @@ function FeeStrip({ caseValue, serviceId }: { caseValue: Case; serviceId: string
 
 function OfficeCard({ serviceId }: { serviceId: string }) {
   const { t, lang } = useLang()
-  const [url, setUrl] = useState<string | null>(null)
+  const [found, setFound] = useState<{ maps_url: string; places: Place[] } | null>(null)
+  const [busy, setBusy] = useState(false)
   const [denied, setDenied] = useState(false)
+  const [failed, setFailed] = useState(false)
 
+  const load = async (loc: { lat: number; lng: number } | null, city = '') => {
+    setBusy(true); setFailed(false)
+    try { setFound(await api.office(serviceId, loc, city, lang)) } catch { setFailed(true) } finally { setBusy(false) }
+  }
   const byLocation = () => {
     if (!('geolocation' in navigator)) return setDenied(true)
+    setBusy(true)
     navigator.geolocation.getCurrentPosition(
-      async p => setUrl((await api.office(serviceId, { lat: p.coords.latitude, lng: p.coords.longitude })).maps_url),
-      () => setDenied(true),
+      p => void load({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => { setBusy(false); setDenied(true) },
       { timeout: 10000 },
     )
   }
-  const byCity = async (city: string) => setUrl((await api.office(serviceId, null, city)).maps_url)
 
   return (
-    <div className="flex gap-3 items-start">
-      <MapDoodle />
-      <div className="flex-1 min-w-0 flex flex-col gap-1">
-      <p className="t-base font-bold">{t('nearestOffice')}</p>
-      {url ? (
-        <a href={url} target="_blank" rel="noreferrer" className="self-start min-h-11 px-4 rounded-full bg-primary text-white t-base font-bold inline-flex items-center gap-2">
-          <Navigation className="w-5 h-5" aria-hidden />{t('directions')}
-        </a>
-      ) : denied ? (
-        <div className="flex flex-col gap-2">
-          <p className="t-sm text-muted">{t('pickCity')}</p>
-          <div className="flex flex-wrap gap-2">
-            {CITIES.map(([ur, en]) => (
-              <button key={en} type="button" onClick={() => byCity(en)} className="min-h-11 px-4 rounded-full border border-line t-base">{lang === 'ur' ? ur : en}</button>
-            ))}
-          </div>
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-3 items-start">
+        <MapDoodle />
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <p className="t-base font-bold">{t('nearestOffice')}</p>
+          {busy ? (
+            <p className="t-sm text-muted inline-flex items-center gap-2"><Loader2 className="w-4 h-4 spin" aria-hidden />{t('findingOffices')}</p>
+          ) : found ? (
+            <div className="flex flex-wrap gap-x-3">
+              {found.maps_url && <a href={found.maps_url} target="_blank" rel="noreferrer" className="t-sm text-primary underline underline-offset-4 min-h-9 inline-flex items-center">{t('seeAllMap')}</a>}
+              <button type="button" onClick={() => { setFound(null); setDenied(false) }} className="t-sm text-muted underline underline-offset-4 min-h-9">{t('changePlace')}</button>
+            </div>
+          ) : denied ? (
+            <div className="flex flex-col gap-1">
+              <p className="t-sm text-muted">{t('pickCity')}</p>
+              <div className="flex flex-wrap gap-2">
+                {CITIES.map(([ur, en]) => (
+                  <button key={en} type="button" onClick={() => load(null, en)} className="min-h-11 px-4 rounded-full border border-line bg-surface t-sm hover:border-primary">{lang === 'ur' ? ur : en}</button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <p className="t-sm text-muted">{t('allowLocation')}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={byLocation} className="min-h-11 px-4 rounded-full bg-primary text-white t-sm font-bold inline-flex items-center gap-2 hover:bg-night"><Navigation className="w-4 h-4" aria-hidden />{t('useLocation')}</button>
+                <button type="button" onClick={() => setDenied(true)} className="min-h-11 px-4 rounded-full border border-line bg-surface t-sm">{t('pickCity')}</button>
+              </div>
+            </div>
+          )}
+          {failed && <p className="t-sm text-danger">{t('aiError')}</p>}
         </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <p className="t-sm text-muted">{t('allowLocation')}</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={byLocation} className="min-h-11 px-4 rounded-full bg-primary text-white t-base font-bold">{t('useLocation')}</button>
-            <button type="button" onClick={() => setDenied(true)} className="min-h-11 px-4 rounded-full border border-line t-base">{t('pickCity')}</button>
-          </div>
-        </div>
-      )}
       </div>
+      {found && found.places.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {found.places.map(p => <PlaceRow key={p.name + p.address} place={p} />)}
+        </ul>
+      )}
     </div>
+  )
+}
+
+/** One real office: open or closed now, today's hours, distance, and Directions / Call. */
+function PlaceRow({ place: p }: { place: Place }) {
+  const { t } = useLang()
+  const today = p.hours[(new Date().getDay() + 6) % 7] // Google lists Monday first
+  return (
+    <li className="rounded-[var(--radius-md)] border border-line bg-surface p-3 flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="t-base font-bold"><bdi>{p.name}</bdi></p>
+        {p.open_now !== null && (
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 t-sm font-bold ${p.open_now ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'}`}>
+            <Clock className="w-3.5 h-3.5" aria-hidden />{p.open_now ? t('openNow') : t('closedNow')}
+          </span>
+        )}
+        {p.km !== null && <span className="t-sm text-muted"><span className="num">{p.km}</span> {t('kmAway')}</span>}
+      </div>
+      {p.address && <p className="t-sm text-muted"><bdi>{p.address}</bdi></p>}
+      {today && <p className="t-sm"><span className="font-bold">{t('today')}:</span> <bdi>{today.replace(/^[^:]+:\s*/, '')}</bdi></p>}
+      <div className="flex flex-wrap gap-2 mt-1">
+        {p.maps_url && (
+          <a href={p.maps_url} target="_blank" rel="noreferrer" className="min-h-11 px-4 rounded-full bg-primary text-white t-sm font-bold inline-flex items-center gap-2 hover:bg-night">
+            <Navigation className="w-4 h-4" aria-hidden />{t('directions')}
+          </a>
+        )}
+        {p.phone && (
+          <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="min-h-11 px-4 rounded-full border border-line t-sm font-bold inline-flex items-center gap-2 hover:border-primary">
+            <Phone className="w-4 h-4" aria-hidden />{t('callOffice')}
+          </a>
+        )}
+      </div>
+    </li>
   )
 }
 

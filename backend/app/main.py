@@ -212,10 +212,16 @@ async def check_photo(image: UploadFile = File(...), token: str = Form("")):
 
 
 @app.get("/api/office")
-def office(service_id: str, lat: float | None = None, lng: float | None = None, city: str = ""):
+def office(service_id: str, lat: float | None = None, lng: float | None = None, city: str = "", lang: Literal["ur", "en"] = "ur"):
     if not kb.get_service(service_id):
         raise HTTPException(404, {"error": "service_not_found"})
-    return kb.office_link(service_id, lat, lng, city)
+    link = kb.office_link(service_id, lat, lng, city)
+    try:
+        places = agent.nearby_offices(link["query"], lat, lng, city, lang)
+    except Exception:  # Places down or not set up: the Maps search link still works
+        log.exception("Places lookup failed")
+        places = []
+    return {**link, "places": places}
 
 
 # ---------- Knowledge base, read-aloud ----------

@@ -51,6 +51,11 @@ export type ServiceBrief = CaseService & {
   fee_note_ur: string | null
 }
 
+export type Place = {
+  name: string; address: string; open_now: boolean | null; hours: string[]
+  maps_url: string | null; phone: string | null; rating: number | null; km: number | null
+}
+
 export type ToolCall = { tool: string; ok: boolean; label_en: string; label_ur: string }
 
 export type Details = {
@@ -120,10 +125,10 @@ export const api = {
       '/api/photo', { method: 'POST', body: form })
   },
   services: () => call<ServiceBrief[]>('/api/services'),
-  office: (serviceId: string, loc: { lat: number; lng: number } | null, city = '') => {
-    const q = new URLSearchParams({ service_id: serviceId, city })
+  office: (serviceId: string, loc: { lat: number; lng: number } | null, city = '', lang: Lang = 'ur') => {
+    const q = new URLSearchParams({ service_id: serviceId, city, lang })
     if (loc) { q.set('lat', String(loc.lat)); q.set('lng', String(loc.lng)) }
-    return call<{ maps_url: string; query: string }>(`/api/office?${q}`)
+    return call<{ maps_url: string; query: string; places: Place[] }>(`/api/office?${q}`)
   },
   sources: () => call<{ source: string; retrieved: string; sites: { name: string; domain: string; url: string; category: string }[] }>('/api/sources'),
   admin: (password: string) => call<AdminSummary>('/api/admin/summary', { headers: { 'X-Admin-Password': password } }),
