@@ -181,10 +181,10 @@ class Turn:
         self.case: dict | None = None
         self.web_sources: list[dict] = []
 
-    def _log(self, tool: str, args: dict, ok: bool, label_arg: str = "") -> None:
+    def _log(self, tool: str, args: dict, ok: bool, label: tuple[str, str] = ("", "")) -> None:
         en, ur = TOOL_LABELS[tool]
         self.trace.append({"tool": tool, "args": args, "ok": ok,
-                           "label_en": en.format(q=label_arg), "label_ur": ur.format(q=label_arg)})
+                           "label_en": en.format(q=label[0]), "label_ur": ur.format(q=label[1])})
 
     def lookup_service(self, query: str) -> dict:
         """Find a Pakistani government task in the knowledge base (CNIC, B-form, passport, birth certificate,
@@ -197,7 +197,7 @@ class Turn:
         for h in hits:
             if h["id"] not in self.looked_up:
                 self.looked_up.append(h["id"])
-        label = hits[0]["name_ur" if self.lang == "ur" else "name_en"] if hits else query
+        label = (hits[0]["name_en"], hits[0]["name_ur"]) if hits else (query, query)
         self._log("lookup_service", {"query": query}, bool(hits), label)
         if not hits:
             return {"results": [], "next_step": "Not in the knowledge base. Call search_official_sites with the question now.",

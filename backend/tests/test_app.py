@@ -320,3 +320,10 @@ def test_failed_web_search_shows_on_card(monkeypatch):
     turn = agent.Turn("en", None)
     assert turn.search_official_sites("filer?")["found"] is False
     assert turn.trace[-1]["tool"] == "search_official_sites" and turn.trace[-1]["ok"] is False
+
+
+def test_tool_labels_use_each_languages_service_name():
+    turn = agent.Turn("ur", None)
+    turn.lookup_service("CNIC renewal")
+    s = kb.search("CNIC renewal")[0]
+    assert s["name_en"] in turn.trace[0]["label_en"] and s["name_ur"] in turn.trace[0]["label_ur"]
