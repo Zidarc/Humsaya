@@ -10,11 +10,15 @@ Built for the **DevFest Pakistan 2026 Buildathon: "Agents of Change"**.
 
 **Live demo:** <https://humsaya-680801698713.asia-south1.run.app>
 
-| Ask (Urdu, mobile) | Conversation | Your checklist |
+| Ask by voice (Urdu) | Hamna answers and reads it aloud | Your checklist |
 |---|---|---|
-| ![Home screen in Urdu](assets/screenshots/mobile-home-ur.png) | ![Conversation with tool cards](assets/screenshots/mobile-conversation-ur.png) | ![Checklist with sample pictures](assets/screenshots/mobile-checklist-ur.png) |
+| ![Home screen in Urdu with the big Speak button](assets/screenshots/mobile-home-ur.png) | ![Passport question answered in Urdu, fact-checked, with Listen](assets/screenshots/mobile-conversation-ur.png) | ![Passport checklist: fee, papers with SAMPLE pictures](assets/screenshots/mobile-checklist-ur.png) |
+| **Check a paper with a photo** | **3 nearest offices, open now** | |
+| ![Expired CNIC photo checked: fine for renewal](assets/screenshots/mobile-photo-check-ur.png) | ![Nearest NADRA offices in Lahore with distance, hours, Directions and Call](assets/screenshots/mobile-offices-ur.png) | |
 
-![Desktop: conversation and live checklist side by side](assets/screenshots/desktop-conversation-en.png)
+![Desktop, English: conversation with the agent's steps beside the live checklist](assets/screenshots/desktop-conversation-en.png)
+
+<sub>Screenshots from the live site, 4 Dec 2026. The ID card in the photo check is a made-up test image marked SPECIMEN.</sub>
 
 ## The problem
 Finding out how to do a government task in Pakistan (CNIC, B-form, passport, domicile…) means confusing English websites, wrong advice, wasted trips and paying middlemen. The failing moment: **you reach the office without the right paper or fee and are sent home.** Existing AI tools are search boxes: they answer, but they don't work out your case or check what you're carrying.
