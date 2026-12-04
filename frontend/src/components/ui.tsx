@@ -1,32 +1,36 @@
-import { AlertTriangle, CheckCircle2, Circle, ExternalLink, Loader2, ShieldCheck, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, ExternalLink, Languages, Loader2, ShieldCheck, XCircle } from 'lucide-react'
+import { Avatar, type Mood } from './Avatar'
 import type { ReactNode } from 'react'
 import type { FactCheck, Source, Status } from '../api'
 import { formatDate, useLang, type Key } from '../i18n'
 
-export function TopBar({ back }: { back?: string }) {
+export function TopBar({ back, mood = 'idle' }: { back?: string; mood?: Mood }) {
   const { t, lang, setLang } = useLang()
   return (
-    <header className="w-full flex items-center justify-between gap-2 px-4 lg:px-8 py-3 max-w-[1200px] mx-auto">
-      <div className="flex items-center gap-2">
-        {back && (
-          <a href={back} className="min-h-11 min-w-11 grid place-items-center rounded-full hover:bg-sunk" aria-label={t('back')}>
-            <span aria-hidden className="text-xl">{lang === 'ur' ? '→' : '←'}</span>
+    <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-line/70 mb-4">
+      <div className="w-full flex items-center justify-between gap-2 px-4 lg:px-8 py-2 max-w-[1200px] mx-auto">
+        <div className="flex items-center gap-2">
+          {back && (
+            <a href={back} className="min-h-11 min-w-11 grid place-items-center rounded-full hover:bg-sunk" aria-label={t('back')}>
+              <ArrowLeft className="w-6 h-6 rtl:rotate-180" aria-hidden />
+            </a>
+          )}
+          <a href="/" className="flex items-center gap-2 font-bold text-primary min-h-11">
+            <Avatar mood={mood} size={40} className={mood === 'idle' ? 'avatar-still' : ''} />
+            <span className="t-xl" lang="ur">ہمسایہ</span>
+            <span className="t-base latin text-muted hidden sm:inline">Humsaya</span>
           </a>
-        )}
-        <a href="/" className="flex items-center gap-2 font-bold text-primary">
-          <img src="/favicon.svg" alt="" className="w-8 h-8" />
-          <span className="t-xl" lang="ur">ہمسایہ</span>
-          <span className="t-base latin text-muted hidden sm:inline">Humsaya</span>
-        </a>
+        </div>
+        <button
+          type="button"
+          onClick={() => setLang(lang === 'ur' ? 'en' : 'ur')}
+          className="min-h-11 px-4 rounded-full border border-line bg-surface t-base font-bold inline-flex items-center gap-2 hover:border-primary"
+          lang={lang === 'ur' ? 'en' : 'ur'}
+        >
+          <Languages className="w-5 h-5 text-primary" aria-hidden />
+          {t('language')}
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={() => setLang(lang === 'ur' ? 'en' : 'ur')}
-        className="min-h-11 px-4 rounded-full border border-line bg-surface t-base font-bold"
-        lang={lang === 'ur' ? 'en' : 'ur'}
-      >
-        {t('language')}
-      </button>
     </header>
   )
 }
@@ -95,7 +99,7 @@ export function SourceLine({ sources, lastVerified }: { sources: Source[]; lastV
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`bg-surface border border-line rounded-[var(--radius-md)] shadow-[var(--shadow-card)] p-4 ${className}`}>{children}</section>
+  return <section className={`${className.includes('bg-') ? '' : 'bg-surface border border-line'} rounded-[var(--radius-md)] shadow-[var(--shadow-card)] p-4 ${className}`}>{children}</section>
 }
 
 export function Notice({ tone, children, action }: { tone: 'warn' | 'danger' | 'success'; children: ReactNode; action?: ReactNode }) {

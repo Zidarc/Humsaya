@@ -1,7 +1,11 @@
-import { Baby, CheckCircle2, Ellipsis, IdCard, Keyboard, Landmark, Loader2, Mic, MicOff, Plane, Play, Send, Square, TriangleAlert } from 'lucide-react'
+import {
+  ArrowLeft, Baby, Banknote, Camera, CheckCircle2, ChevronDown, Ellipsis, Globe, IdCard, Keyboard, Landmark, ListChecks,
+  Loader2, MapPin, Mic, MicOff, Plane, Play, Search, Send, ShieldCheck, Square, TriangleAlert, XCircle,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, ApiError, type Case, type FactCheck, type ServiceBrief, type Source, type ToolCall } from '../api'
 import { blobToBase64, record, speak, stopSpeaking, type Recording } from '../audio'
+import { Avatar, type Mood } from '../components/Avatar'
 import { CaseView } from '../components/CaseView'
 import { FactCheckBadge, Notice, TopBar } from '../components/ui'
 import { useLang, type Key } from '../i18n'
@@ -17,6 +21,10 @@ const TILES: { icon: typeof IdCard; ur: string; en: string }[] = [
   { icon: Landmark, ur: 'ڈومیسائل', en: 'Domicile' },
 ]
 
+const TOOL_ICON: Record<string, typeof Search> = {
+  lookup_service: Search, calc_fee: Banknote, find_nearest_office: MapPin, make_checklist: ListChecks, search_official_sites: Globe,
+}
+
 export default function Home() {
   const { t, lang } = useLang()
   const [entries, setEntries] = useState<Entry[]>([])
@@ -28,10 +36,10 @@ export default function Home() {
   const [moreOpen, setMoreOpen] = useState(false)
   const [services, setServices] = useState<ServiceBrief[]>([])
   const rec = useRef<Recording | null>(null)
-  const bottom = useRef<HTMLDivElement>(null)
-  const started = entries.length > 0
+    const started = entries.length > 0
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [entries, phase])
+  // Scroll to the very end (past the dock), so the newest message sits right above it
+  useEffect(() => { if (entries.length) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }) }, [entries, phase])
 
   const greeting = (): Entry => ({ role: 'agent', text: t('greeting') })
 
@@ -92,53 +100,61 @@ export default function Home() {
   }
 
   const statusKey: Key = { idle: 'speak', listening: 'listening', thinking: 'thinking', speaking: 'speaking' }[phase] as Key
+  const mood: Mood = phase === 'idle' ? (caseValue ? 'happy' : 'idle') : phase
 
+  // The one marigold element on the page: always sits on a night surface (marigold on cream is only 2:1).
   const speakButton = (size: 'lg' | 'md') => (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-1">
       <div className="relative grid place-items-center">
         {(phase === 'listening' || phase === 'speaking') && (
-          <span aria-hidden className="absolute inset-0 rounded-full border-4 border-accent pulse-ring" />
+          <span aria-hidden className="absolute inset-0 rounded-full border-4 border-accent-bright pulse-ring" />
         )}
-        {phase === 'thinking' && <span aria-hidden className="absolute -inset-1 rounded-full border-4 border-primary-soft border-t-primary spin" />}
+        {phase === 'thinking' && <span aria-hidden className="absolute -inset-1.5 rounded-full border-4 border-night-2 border-t-accent-bright spin" />}
         <button
           type="button"
           onClick={onSpeak}
           disabled={mic !== 'ok'}
           aria-label={phase === 'speaking' || phase === 'listening' ? t('tapToStop') : t('speak')}
-          className={`${size === 'lg' ? 'w-28 h-28' : 'w-20 h-20'} rounded-full bg-primary text-white grid place-items-center shadow-[var(--shadow-speak)]
-            disabled:bg-muted disabled:shadow-none ${phase === 'listening' || phase === 'speaking' ? 'ring-4 ring-accent' : ''}`}
+          className={`${size === 'lg' ? 'w-28 h-28' : 'w-20 h-20'} rounded-full bg-accent-bright text-ink grid place-items-center
+            shadow-[0_0_0_10px_rgb(245_184_61/.16),0_10px_30px_rgb(0_0_0/.35)] transition-transform duration-150 hover:scale-105 active:scale-95
+            disabled:bg-night-2 disabled:text-on-night-muted disabled:shadow-none disabled:hover:scale-100`}
         >
           {mic !== 'ok' ? <MicOff className="w-10 h-10" aria-hidden />
-            : phase === 'speaking' || phase === 'listening' ? <Square className="w-9 h-9" aria-hidden />
-            : <Mic className={size === 'lg' ? 'w-12 h-12' : 'w-9 h-9'} aria-hidden />}
+            : phase === 'speaking' || phase === 'listening' ? <Square className="w-9 h-9" fill="currentColor" aria-hidden />
+            : <Mic className={size === 'lg' ? 'w-12 h-12' : 'w-9 h-9'} strokeWidth={2.25} aria-hidden />}
         </button>
       </div>
-      <p className="t-lg font-bold" aria-live="polite">{t(statusKey)}</p>
-      {(phase === 'speaking' || phase === 'listening') && <p className="t-sm text-muted">{t('tapToStop')}</p>}
+      <p className="t-lg font-bold mt-1" aria-live="polite">{t(statusKey)}</p>
+      {(phase === 'speaking' || phase === 'listening') && <p className="t-sm text-on-night-muted">{t('tapToStop')}</p>}
     </div>
   )
 
   const tiles = (
-    <div className="flex flex-col gap-2 w-full">
-      <h2 className="t-lg font-bold">{t('pickTask')}</h2>
-      <div className="grid grid-cols-2 gap-2">
+    <div className="flex flex-col gap-3 w-full">
+      <h2 className="t-xl font-bold">{t('pickTask')}</h2>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {TILES.map(({ icon: Icon, ur, en }) => (
           <button key={en} type="button" onClick={() => sendText(lang === 'ur' ? ur : en)} disabled={phase === 'thinking'}
-            className="min-h-14 p-3 rounded-[var(--radius-md)] bg-surface border border-line shadow-[var(--shadow-card)] hover:border-primary text-start flex items-center gap-2 t-lg">
-            <Icon className="w-6 h-6 text-primary shrink-0" aria-hidden />{lang === 'ur' ? ur : en}
+            className="group min-h-16 p-3 rounded-[var(--radius-md)] bg-surface border border-line shadow-[var(--shadow-card)] text-start flex items-center gap-3 t-lg
+              transition-colors duration-150 hover:border-primary hover:bg-primary-soft disabled:opacity-60">
+            <span className="w-11 h-11 shrink-0 rounded-[var(--radius-sm)] bg-primary-soft text-primary grid place-items-center transition-colors duration-150 group-hover:bg-primary group-hover:text-white">
+              <Icon className="w-6 h-6" aria-hidden />
+            </span>
+            {lang === 'ur' ? ur : en}
           </button>
         ))}
-        <button type="button" onClick={openMore} aria-expanded={moreOpen}
-          className="min-h-14 p-3 rounded-[var(--radius-md)] bg-surface border border-line text-start flex items-center gap-2 t-lg col-span-2">
-          <Ellipsis className="w-6 h-6 text-primary" aria-hidden />{t('more')}
-        </button>
       </div>
+      <button type="button" onClick={openMore} aria-expanded={moreOpen}
+        className="self-start min-h-12 px-4 rounded-full border border-line bg-surface inline-flex items-center gap-2 t-base font-bold hover:border-primary">
+        <Ellipsis className="w-5 h-5 text-primary" aria-hidden />{t('more')}
+        <ChevronDown className={`w-4 h-4 transition-transform duration-150 ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
       {moreOpen && (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {services.map(s => (
             <li key={s.id}>
               <button type="button" onClick={() => sendText(lang === 'ur' ? s.name_ur : s.name_en)}
-                className="w-full min-h-12 px-3 rounded-[var(--radius-sm)] bg-primary-soft text-primary text-start t-base font-bold">
+                className="w-full min-h-12 px-3 rounded-[var(--radius-sm)] bg-primary-soft text-primary text-start t-base font-bold hover:bg-primary hover:text-white transition-colors duration-150">
                 {lang === 'ur' ? s.name_ur : s.name_en}
               </button>
             </li>
@@ -153,7 +169,7 @@ export default function Home() {
   const errorBox = error && (
     <Notice tone={error.key === 'aiOff' ? 'warn' : 'danger'}
       action={error.retry && error.key !== 'aiOff' && (
-        <button type="button" onClick={() => send(error.retry!)} className="min-h-11 px-4 rounded-full bg-surface border border-line t-base font-bold">{t('tryAgain')}</button>
+        <button type="button" onClick={() => send(error.retry!)} className="min-h-11 px-4 rounded-full bg-surface border border-line t-base font-bold text-ink">{t('tryAgain')}</button>
       )}>
       {t(error.key)}
     </Notice>
@@ -165,70 +181,172 @@ export default function Home() {
     return (
       <div className="min-h-dvh flex flex-col">
         <TopBar />
-        <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 lg:px-8 pb-8 grid lg:grid-cols-2 gap-8 items-center">
-          <div className="flex flex-col items-center lg:items-start gap-4 text-center lg:text-start">
-            <h1 className="t-3xl font-bold">{t('headline')}</h1>
-            <p className="t-lg text-success font-bold inline-flex items-center gap-2"><CheckCircle2 className="w-5 h-5" aria-hidden />{t('free')}</p>
-            <div className="py-4 lg:self-center">{speakButton('lg')}</div>
-            <p className="t-base text-muted lg:self-center">{t('hint')}</p>
-            {micNotice}
-            {errorBox}
-            {typing ? textForm : (
-              <button type="button" onClick={() => setTyping(true)} className="min-h-11 px-4 inline-flex items-center gap-2 text-primary underline underline-offset-4 t-base lg:self-center">
-                <Keyboard className="w-5 h-5" aria-hidden />{t('typeInstead')}
-              </button>
-            )}
-          </div>
-          <div className="flex flex-col gap-4">
-            {tiles}
+        <main className="flex-1 w-full flex flex-col gap-12 lg:gap-16 pb-12">
+          {/* Hero: night surface, jaali dots, one marigold action */}
+          <section className="px-4 lg:px-8">
+            <div className="on-night relative overflow-hidden rounded-[var(--radius-lg)] bg-night max-w-[1200px] mx-auto">
+              <div aria-hidden className="absolute inset-0 jaali jaali-fade" />
+              <div className="relative grid lg:grid-cols-[1.15fr_.85fr] gap-10 px-5 py-8 lg:p-12 items-center">
+                <div className="flex flex-col items-center lg:items-start text-center lg:text-start gap-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar mood={mood} size={56} onDark />
+                    <p className="eyebrow text-accent-bright">{t('tagline')}</p>
+                  </div>
+                  <h1 className="t-3xl font-bold max-w-[16ch] lg:max-w-[18ch]">
+                    {t('headline')} <span className="mark">{t('headlineMark')}</span>
+                  </h1>
+                  <p className="t-base rounded-full bg-night-2 px-4 py-1 inline-flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-accent-bright shrink-0" aria-hidden />{t('free')}
+                  </p>
+                  <div className="py-4 lg:ps-6">{speakButton('lg')}</div>
+                  <p className="t-base text-on-night-muted">{t('hint')}</p>
+                  {micNotice}
+                  {errorBox}
+                  {typing ? <div className="w-full max-w-md">{textForm}</div> : (
+                    <button type="button" onClick={() => setTyping(true)} className="min-h-11 px-4 rounded-full border border-on-night-muted/40 inline-flex items-center gap-2 t-base hover:bg-night-2">
+                      <Keyboard className="w-5 h-5" aria-hidden />{t('typeInstead')}
+                    </button>
+                  )}
+                </div>
+                <ExamplePreview />
+              </div>
+            </div>
+          </section>
+
+          <section className="px-4 lg:px-8 w-full max-w-[1200px] mx-auto">{tiles}</section>
+
+          <HowItWorks />
+
+          <section className="px-4 lg:px-8 w-full max-w-[1200px] mx-auto">
+            <ul className="grid gap-6 md:grid-cols-3 border-t border-line">
+              {([
+                ['promiseFree', 'promiseFreeD', CheckCircle2],
+                ['promiseSources', 'promiseSourcesD', ShieldCheck],
+                ['promisePrivate', 'promisePrivateD', IdCard],
+              ] as const).map(([title, desc, Icon]) => (
+                <li key={title} className="pt-5 flex flex-col gap-1">
+                  <p className="eyebrow text-primary inline-flex items-center gap-2"><Icon className="w-4 h-4" aria-hidden />{t(title)}</p>
+                  <p className="t-lg">{t(desc)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <footer className="px-4 lg:px-8 w-full max-w-[1200px] mx-auto">
             <p className="t-sm text-muted">{t('footer')}{' '}<a href="/sources" className="text-primary underline underline-offset-4">{t('officialSites')}</a></p>
-          </div>
+          </footer>
         </main>
       </div>
     )
   }
 
+  const lastAgent = entries.map(e => e.role).lastIndexOf('agent')
+
   return (
     <div className="min-h-dvh flex flex-col">
-      <TopBar back="/" />
-      <main className={`flex-1 w-full max-w-[1200px] mx-auto px-4 lg:px-8 grid gap-6 ${caseValue ? 'lg:grid-cols-2' : 'max-w-[720px]'}`}>
-        <section className="flex flex-col gap-3 pb-64 lg:pb-8" aria-label={t('speak')}>
-          {entries.map((e, i) => <Bubble key={i} entry={e} />)}
+      <TopBar back="/" mood={mood} />
+      <main className={`flex-1 w-full max-w-[1200px] mx-auto px-4 lg:px-8 grid gap-6 lg:gap-10 ${caseValue ? 'lg:grid-cols-2' : 'max-w-[760px]'}`}>
+        <section className="flex flex-col gap-4 pt-2" aria-label={t('speak')}>
+          {entries.map((e, i) => <Bubble key={i} entry={e} latest={i === lastAgent} />)}
           {phase === 'thinking' && (
-            <div className="self-start inline-flex items-center gap-2 t-base text-muted"><Loader2 className="w-5 h-5 spin" aria-hidden />{t('thinking')}</div>
+            <div className="self-start inline-flex items-center gap-2 t-base text-muted">
+              <Avatar mood="thinking" size={40} /><Loader2 className="w-5 h-5 spin" aria-hidden />{t('thinking')}
+            </div>
           )}
           {errorBox}
           {micNotice}
           {mic !== 'ok' && tiles}
-          <div ref={bottom} />
+          <div className="flex-1" />
+          {/* Dock: sticky (in the flow), so it never covers the last message */}
+          <div className="on-night sticky bottom-3 z-10 rounded-[var(--radius-lg)] bg-night shadow-[0_12px_40px_rgb(11_61_53/.35)] p-3 flex flex-col gap-3 mb-3">
+            {caseValue && (
+              <a href={`/case/${caseValue.token}`} className="lg:hidden fade-up rounded-[var(--radius-md)] bg-bg text-ink px-4 min-h-14 flex items-center gap-3 t-lg font-bold">
+                <span className="w-9 h-9 rounded-full bg-success-soft text-success grid place-items-center shrink-0"><ListChecks className="w-5 h-5" aria-hidden /></span>
+                <span className="flex-1 t-base">{t('checklistReady')}</span>
+                <span className="inline-flex items-center gap-1 text-primary">{t('open')}<ArrowLeft className="w-5 h-5 ltr:rotate-180" aria-hidden /></span>
+              </a>
+            )}
+            <div className="flex items-center justify-center gap-5">
+              <span className="w-12" aria-hidden />
+              {speakButton('md')}
+              <button type="button" onClick={() => setTyping(v => !v)} aria-label={t('typeInstead')} aria-pressed={typing}
+                className="min-h-12 min-w-12 rounded-full border border-on-night-muted/40 grid place-items-center hover:bg-night-2 aria-pressed:bg-night-2">
+                <Keyboard className="w-6 h-6" aria-hidden />
+              </button>
+            </div>
+            {typing && textForm}
+          </div>
         </section>
         {caseValue && (
           <aside className="hidden lg:block pb-8">
-            <div className="sticky top-4 bg-bg">
+            <div className="sticky top-[84px] max-h-[calc(100dvh-100px)] overflow-y-auto pe-1 flex flex-col gap-4">
               <CaseView value={caseValue} onChange={setCaseValue} compact />
-              <a href={`/case/${caseValue.token}`} className="mt-4 inline-flex min-h-11 items-center px-4 rounded-full bg-primary text-white t-base font-bold">{t('open')} · {t('yourChecklist')}</a>
+              <a href={`/case/${caseValue.token}`} className="self-start inline-flex min-h-12 items-center gap-2 px-5 rounded-full bg-primary text-white t-base font-bold hover:bg-night">
+                {t('open')} · {t('yourChecklist')}<ArrowLeft className="w-5 h-5 ltr:rotate-180" aria-hidden />
+              </a>
             </div>
           </aside>
         )}
       </main>
-      <div className={`fixed bottom-0 inset-x-0 bg-gradient-to-t from-bg via-bg to-transparent pt-6 pb-4 px-4 ${caseValue ? 'lg:end-auto lg:w-1/2' : ''}`}>
-        <div className="max-w-[720px] mx-auto flex flex-col gap-2">
-          {caseValue && (
-            <a href={`/case/${caseValue.token}`} className="lg:hidden fade-up rounded-[var(--radius-md)] bg-primary text-white px-4 min-h-14 flex items-center justify-between t-lg font-bold">
-              <span>{t('checklistReady')}</span><span>{t('open')}</span>
-            </a>
-          )}
-          <div className="flex items-end justify-center gap-4">
-            {speakButton('md')}
-            <button type="button" onClick={() => setTyping(v => !v)} aria-label={t('typeInstead')} aria-pressed={typing}
-              className="min-h-12 min-w-12 rounded-full border border-line bg-surface grid place-items-center mb-12">
-              <Keyboard className="w-6 h-6" aria-hidden />
-            </button>
-          </div>
-          {typing && textForm}
+    </div>
+  )
+}
+
+/** A static, labelled example of the result: shows what you get before you speak (melon.surf's "product in the hero"). */
+function ExamplePreview() {
+  const { t } = useLang()
+  const rows: [Key, boolean][] = [['exOldCnic', true], ['exFatherCnic', true], ['exMotherCnic', true], ['exBirth', false]]
+  return (
+    <figure aria-label={t('example')} className="hidden lg:block relative text-ink">
+      <div className="absolute -inset-3 rotate-2 rounded-[var(--radius-lg)] bg-night-2" aria-hidden />
+      <div className="relative rounded-[var(--radius-lg)] bg-bg p-5 flex flex-col gap-3 shadow-[0_20px_50px_rgb(0_0_0/.35)]">
+        <div className="flex items-center justify-between gap-2">
+          <p className="t-lg font-bold">{t('exampleTitle')}</p>
+          <span className="eyebrow rounded-full bg-accent-soft text-warn px-3">{t('example')}</span>
+        </div>
+        <p className="t-sm font-bold rounded-full bg-primary-soft text-primary px-3 self-start">
+          <span className="num">3</span> {t('ready')} · <span className="num">1</span> {t('toGetFirst')}
+        </p>
+        <ul className="flex flex-col gap-2">
+          {rows.map(([k, ok]) => (
+            <li key={k} className={`flex items-center justify-between gap-2 rounded-[var(--radius-md)] bg-surface border border-line border-s-4 px-3 py-1.5 ${ok ? 'border-s-success' : 'border-s-danger'}`}>
+              <span className="t-base">{t(k)}</span>
+              {ok
+                ? <span className="inline-flex items-center gap-1 t-sm font-bold text-success"><CheckCircle2 className="w-4 h-4" aria-hidden />{t('haveIt')}</span>
+                : <span className="inline-flex items-center gap-1 t-sm font-bold text-danger"><XCircle className="w-4 h-4" aria-hidden />{t('missing')}</span>}
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-between rounded-[var(--radius-md)] bg-accent-soft px-3 py-2">
+          <span className="t-sm">{t('fee')} ({t('normal')})</span>
+          <span className="t-xl font-bold num">Rs 400</span>
         </div>
       </div>
-    </div>
+    </figure>
+  )
+}
+
+function HowItWorks() {
+  const { t } = useLang()
+  const steps: [Key, Key, typeof Mic][] = [['how1', 'how1d', Mic], ['how2', 'how2d', ListChecks], ['how3', 'how3d', Camera]]
+  return (
+    <section className="px-4 lg:px-8 w-full max-w-[1200px] mx-auto flex flex-col gap-4" aria-labelledby="how">
+      <h2 id="how" className="t-xl font-bold">{t('howTitle')}</h2>
+      <ol className="grid gap-4 md:grid-cols-3">
+        {steps.map(([title, desc, Icon], i) => (
+          <li key={title} className="relative overflow-hidden rounded-[var(--radius-md)] bg-surface border border-line shadow-[var(--shadow-card)] p-4 md:p-5 flex md:flex-col gap-3 md:gap-3 items-start">
+            <span aria-hidden className="absolute -top-4 -end-2 num font-bold text-[96px] leading-none text-sunk select-none">{i + 1}</span>
+            <span className="relative w-12 h-12 shrink-0 rounded-full bg-night text-accent-bright grid place-items-center">
+              <Icon className="w-6 h-6" aria-hidden />
+            </span>
+            <div className="relative flex flex-col gap-1">
+              <p className="t-lg font-bold">{t(title)}</p>
+              <p className="t-base text-muted">{t(desc)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -245,42 +363,74 @@ function TextForm({ onSend, disabled }: { onSend: (text: string) => void; disabl
     <form onSubmit={submit} className="flex gap-2 w-full">
       <label className="sr-only" htmlFor="ask-text">{t('typePlaceholder')}</label>
       <input id="ask-text" value={text} onChange={e => setText(e.target.value)} placeholder={t('typePlaceholder')} autoFocus
-        className="flex-1 min-h-12 px-4 rounded-full border border-line bg-surface t-base" />
+        className="flex-1 min-h-12 px-4 rounded-full border border-line bg-surface text-ink t-base placeholder:text-muted" />
       <button type="submit" disabled={disabled || !text.trim()} aria-label={t('send')}
-        className="min-h-12 min-w-12 rounded-full bg-primary text-white grid place-items-center disabled:bg-muted">
+        className="min-h-12 min-w-12 rounded-full bg-accent-bright text-ink grid place-items-center disabled:bg-night-2 disabled:text-on-night-muted">
         <Send className="w-5 h-5 rtl:-scale-x-100" aria-hidden />
       </button>
     </form>
   )
 }
 
-function Bubble({ entry }: { entry: Entry }) {
+/** All tool calls of one answer in one card: what the agent did, deduped, with an icon each. */
+function ToolTrace({ trace, open }: { trace: ToolCall[]; open: boolean }) {
+  const { lang, t } = useLang()
+  const seen = new Set<string>()
+  const calls = trace.filter(c => { const k = c.label_en; if (seen.has(k)) return false; seen.add(k); return true })
+  const ok = calls.filter(c => c.ok).length
+  return (
+    <details open={open} className="group self-start max-w-full rounded-[var(--radius-md)] border border-line bg-surface">
+      <summary className="min-h-11 px-3 flex items-center gap-2 cursor-pointer list-none t-sm font-bold">
+        <span className="flex -space-x-1 rtl:space-x-reverse" aria-hidden>
+          {calls.slice(0, 5).map((c, i) => {
+            const Icon = TOOL_ICON[c.tool] ?? CheckCircle2
+            return <span key={i} className="w-7 h-7 rounded-full bg-primary-soft text-primary border-2 border-surface grid place-items-center"><Icon className="w-3.5 h-3.5" /></span>
+          })}
+        </span>
+        <span><span className="num">{ok}</span> {t('toolsDone')}</span>
+        <ChevronDown className="w-4 h-4 text-muted transition-transform duration-150 group-open:rotate-180" aria-hidden />
+      </summary>
+      <ul className="px-3 pb-3 flex flex-col gap-1">
+        {calls.map((c, i) => {
+          const Icon = TOOL_ICON[c.tool] ?? CheckCircle2
+          return (
+            <li key={i} className="fade-up t-sm flex items-center gap-2" style={{ animationDelay: `${i * 90}ms` }}>
+              {c.ok ? <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden /> : <TriangleAlert className="w-4 h-4 text-warn shrink-0" aria-hidden />}
+              <Icon className="w-4 h-4 text-muted shrink-0" aria-hidden />
+              <bdi>{lang === 'ur' ? c.label_ur : c.label_en}</bdi>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
+}
+
+function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
   const { lang, t } = useLang()
   if (entry.role === 'user') {
-    return <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-md)] bg-surface border border-line px-4 py-2 t-base"><bdi>{entry.text}</bdi></p>
+    return <p className="fade-up self-end max-w-[85%] rounded-[var(--radius-md)] rounded-ee-[4px] bg-primary text-white px-4 py-2 t-base"><bdi>{entry.text}</bdi></p>
   }
   return (
-    <div className="fade-up self-start max-w-[92%] flex flex-col gap-2">
-      {entry.trace?.map((c, i) => (
-        <p key={i} className="fade-up inline-flex items-center gap-2 t-sm rounded-[var(--radius-sm)] border border-line bg-surface px-3 self-start" style={{ animationDelay: `${i * 120}ms` }}>
-          {c.ok ? <CheckCircle2 className="w-4 h-4 text-success" aria-hidden /> : <TriangleAlert className="w-4 h-4 text-warn" aria-hidden />}
-          {lang === 'ur' ? c.label_ur : c.label_en}
-        </p>
-      ))}
-      <div className="rounded-[var(--radius-md)] bg-primary-soft px-4 py-2 t-base flex items-start gap-2">
-        <p className="flex-1"><bdi>{entry.text}</bdi></p>
-        <button type="button" onClick={() => speak(entry.text, lang)} aria-label={t('listen')} className="min-h-11 min-w-11 grid place-items-center rounded-full hover:bg-surface text-primary">
-          <Play className="w-5 h-5 rtl:-scale-x-100" aria-hidden />
-        </button>
+    <div className="fade-up self-start max-w-[94%] flex gap-2 items-start">
+      <Avatar mood="idle" size={36} className="shrink-0 mt-1 avatar-still" />
+      <div className="flex flex-col gap-2 min-w-0">
+        {!!entry.trace?.length && <ToolTrace trace={entry.trace} open={latest && matchMedia('(min-width: 1024px)').matches} />}
+        <div className="rounded-[var(--radius-md)] rounded-ss-[4px] bg-surface border border-line shadow-[var(--shadow-card)] px-4 py-2 t-base flex items-start gap-2">
+          <p className="flex-1"><bdi>{entry.text}</bdi></p>
+          <button type="button" onClick={() => speak(entry.text, lang)} aria-label={t('listen')} className="min-h-11 min-w-11 grid place-items-center rounded-full bg-primary-soft text-primary hover:bg-primary hover:text-white">
+            <Play className="w-5 h-5 rtl:-scale-x-100" aria-hidden />
+          </button>
+        </div>
+        {entry.fact && <FactCheckBadge fact={entry.fact} />}
+        {!!entry.sources?.length && (
+          <p className="t-sm text-muted flex flex-wrap gap-x-3">
+            {entry.sources.map(s => (
+              <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="latin text-primary underline underline-offset-4 inline-flex items-center min-h-11">{s.title}</a>
+            ))}
+          </p>
+        )}
       </div>
-      {entry.fact && <FactCheckBadge fact={entry.fact} />}
-      {!!entry.sources?.length && (
-        <p className="t-sm text-muted flex flex-wrap gap-x-3">
-          {entry.sources.map(s => (
-            <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="latin text-primary underline underline-offset-4 inline-flex items-center min-h-11">{s.title}</a>
-          ))}
-        </p>
-      )}
     </div>
   )
 }

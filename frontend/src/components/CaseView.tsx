@@ -1,4 +1,4 @@
-import { Camera, Copy, ImageUp, MapPin, MessageCircle, Navigation, Volume2 } from 'lucide-react'
+import { Banknote, Camera, CheckCircle2, Circle, Copy, FileText, ImageUp, MapPin, MessageCircle, Navigation, Volume2, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, type Case, type Item, type ServiceBrief, type Status } from '../api'
 import { speak } from '../audio'
@@ -36,37 +36,58 @@ export function CaseView({ value, onChange, compact = false }: { value: Case; on
     return lines.join('\n')
   }
 
+  const total = required.length
+  const nextKey = required.find(i => i.status === 'unchecked')?.key
+  const unchecked = total - checked
+  const lead = total > 0 && ready === total ? t('allReady') : missing > 0 ? t('caseLeadMissing') : t('caseLeadCheck')
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        {!compact && <h1 className="t-2xl font-bold">{t('yourChecklist')}</h1>}
-        <p className="t-lg text-muted">{title}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-primary-soft text-primary px-3 t-sm font-bold">
-            {checked === 0
-              ? <><span className="num">{required.length}</span> {t('papers')} · {t('notCheckedYet')}</>
-              : <><span className="num">{ready}</span> {t('ready')}{missing > 0 && <> · <span className="num">{missing}</span> {t('toGetFirst')}</>}</>}
-          </span>
+    <div className="flex flex-col gap-5">
+      {/* Summary: the main point first, on the night surface */}
+      <section className="on-night relative overflow-hidden rounded-[var(--radius-lg)] bg-night p-5" aria-live="polite">
+        <div aria-hidden className="absolute inset-0 jaali jaali-fade" />
+        <div className="relative flex items-center gap-4">
+          <ProgressRing value={ready} total={total} />
+          <div className="flex-1 min-w-0 flex flex-col gap-1">
+            <p className="eyebrow text-accent-bright">{t('yourChecklist')}</p>
+            {compact ? <h2 className="t-xl font-bold">{title}</h2> : <h1 className="t-xl font-bold">{title}</h1>}
+          </div>
+        </div>
+        <p className="relative t-lg font-bold mt-3">{lead}</p>
+        <div className="relative flex flex-wrap items-center gap-2 mt-3">
+          <Chip icon={<CheckCircle2 className="w-4 h-4" aria-hidden />} cls="bg-success-soft text-success"><span className="num">{ready}</span> {t('ready')}</Chip>
+          {missing > 0 && <Chip icon={<XCircle className="w-4 h-4" aria-hidden />} cls="bg-danger-soft text-danger"><span className="num">{missing}</span> {t('toGetFirst')}</Chip>}
+          {unchecked > 0 && <Chip icon={<Circle className="w-4 h-4" aria-hidden />} cls="bg-night-2 text-on-night"><span className="num">{unchecked}</span> {t('notCheckedYet')}</Chip>}
           <FactCheckBadge fact={value.fact_check} lastVerified={value.services.every(s => s.verified) ? value.services[0]?.last_verified : null} />
         </div>
-        {required.length > 0 && ready === required.length && <Notice tone="success">{t('allReady')}</Notice>}
-      </div>
+      </section>
 
       {value.services.map(s => (
-        <div key={s.id} className="flex flex-col gap-2">
-          {value.services.length > 1 && <h2 className="t-xl font-bold">{pick(s, 'name')}</h2>}
-          <ul className="flex flex-col gap-2">
+        <div key={s.id} className="flex flex-col gap-3">
+          <h2 className="t-xl font-bold flex items-center gap-2">
+            <span className="w-10 h-10 rounded-[var(--radius-sm)] bg-primary-soft text-primary grid place-items-center shrink-0"><FileText className="w-5 h-5" aria-hidden /></span>
+            {pick(s, 'name')}
+          </h2>
+          <ul className="flex flex-col gap-3">
             {value.items.filter(i => i.service_id === s.id).map(item => (
-              <ChecklistItem key={item.key} item={item}
+              <ChecklistItem key={item.key} item={item} next={item.key === nextKey}
                 onSnap={() => setSnapItem(item)} onMissing={() => markMissing(item)} onHowTo={() => setMissingItem(item)} />
             ))}
           </ul>
           <FeeCard caseValue={value} serviceId={s.id} />
           {!compact && (
             <Card>
-              <h3 className="t-lg font-bold mb-1">{t('steps')}</h3>
-              <ol className="list-decimal ps-6 t-base flex flex-col gap-1">
-                {(lang === 'ur' ? s.steps_ur : s.steps_en).map(step => <li key={step}>{step}</li>)}
+              <h3 className="t-lg font-bold mb-3">{t('steps')}</h3>
+              <ol className="flex flex-col">
+                {(lang === 'ur' ? s.steps_ur : s.steps_en).map((step, i, all) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="flex flex-col items-center">
+                      <span className="w-8 h-8 rounded-full bg-primary text-white num t-sm font-bold grid place-items-center shrink-0">{i + 1}</span>
+                      {i < all.length - 1 && <span aria-hidden className="w-0.5 flex-1 bg-line my-1" />}
+                    </span>
+                    <span className="t-base pb-3">{step}</span>
+                  </li>
+                ))}
               </ol>
             </Card>
           )}
@@ -76,16 +97,17 @@ export function CaseView({ value, onChange, compact = false }: { value: Case; on
       ))}
 
       {!compact && (
-        <div className="flex flex-col gap-2">
+        <Card className="flex flex-col gap-3 bg-primary-soft border-transparent">
+          <p className="t-lg font-bold">{t('keepList')}</p>
           <div className="flex flex-wrap gap-2">
+            <ActionButton primary href={`https://wa.me/?text=${encodeURIComponent(`${summaryText()}\n${link}`)}`} icon={<MessageCircle className="w-5 h-5" aria-hidden />}>{t('sendWhatsApp')}</ActionButton>
             <ActionButton onClick={() => speak(summaryText(), lang)} icon={<Volume2 className="w-5 h-5" aria-hidden />}>{t('listen')}</ActionButton>
-            <ActionButton href={`https://wa.me/?text=${encodeURIComponent(`${summaryText()}\n${link}`)}`} icon={<MessageCircle className="w-5 h-5" aria-hidden />}>{t('sendWhatsApp')}</ActionButton>
             <ActionButton onClick={async () => { await navigator.clipboard.writeText(link); setCopied(true) }} icon={<Copy className="w-5 h-5" aria-hidden />}>
               {copied ? t('copied') : t('copyLink')}
             </ActionButton>
           </div>
           <p className="t-sm text-muted">{t('showAtCounter')}</p>
-        </div>
+        </Card>
       )}
 
       {snapItem && <SnapSheet token={value.token} item={snapItem} onClose={() => setSnapItem(null)} onChange={onChange} />}
@@ -94,29 +116,60 @@ export function CaseView({ value, onChange, compact = false }: { value: Case; on
   )
 }
 
-function ChecklistItem({ item, onSnap, onMissing, onHowTo }: { item: Item; onSnap: () => void; onMissing: () => void; onHowTo: () => void }) {
+function ProgressRing({ value, total }: { value: number; total: number }) {
+  const { t } = useLang()
+  const r = 30, c = 2 * Math.PI * r
+  const pct = total ? value / total : 0
+  return (
+    <div className="relative w-20 h-20 shrink-0" role="img" aria-label={`${value} / ${total} ${t('ready')}`}>
+      <svg viewBox="0 0 72 72" className="w-20 h-20 -rotate-90" aria-hidden>
+        <circle cx="36" cy="36" r={r} fill="none" strokeWidth="7" className="ring-track" />
+        <circle cx="36" cy="36" r={r} fill="none" strokeWidth="7" strokeLinecap="round" className="ring-value"
+          strokeDasharray={c} strokeDashoffset={c * (1 - pct)} />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center num font-bold t-lg" aria-hidden>{value}/{total}</span>
+    </div>
+  )
+}
+
+function Chip({ icon, cls, children }: { icon: React.ReactNode; cls: string; children: React.ReactNode }) {
+  return <span className={`inline-flex items-center gap-1 rounded-full px-3 t-sm font-bold ${cls}`}>{icon}{children}</span>
+}
+
+const STRIPE: Record<Status, string> = {
+  unchecked: 'border-s-line', have: 'border-s-success', expired_ok: 'border-s-success', missing: 'border-s-danger',
+  wrong_type: 'border-s-danger', expired: 'border-s-warn', unclear: 'border-s-warn',
+}
+
+function ChecklistItem({ item, next, onSnap, onMissing, onHowTo }: { item: Item; next: boolean; onSnap: () => void; onMissing: () => void; onHowTo: () => void }) {
   const { t, pick } = useLang()
   const bad = item.status === 'missing' || item.status === 'wrong_type' || item.status === 'expired'
   return (
-    <li className="fade-up bg-surface border border-line rounded-[var(--radius-md)] p-3 flex gap-3">
+    <li className={`fade-up bg-surface rounded-[var(--radius-md)] p-3 flex gap-3 border-s-[6px] ${next ? 'border-s-primary' : STRIPE[item.status]}
+      ${next ? 'border-y-2 border-e-2 border-y-primary border-e-primary shadow-[0_8px_24px_rgb(15_92_77/.16)]' : 'border-y border-e border-y-line border-e-line'}`}>
       <SampleImage kind={item.sample} label={pick(item, 'name')} />
       <div className="flex-1 min-w-0 flex flex-col gap-1">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        {next && <span className="eyebrow self-start rounded-full bg-night text-accent-bright px-3">{t('nextStep')}</span>}
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <p className="t-lg font-bold">{pick(item, 'name')}</p>
           <StatusBadge status={item.status} />
         </div>
         <p className="t-sm text-muted">{item.optional && <>{t('optional')} · </>}{pick(item, 'why')}</p>
         <div className="flex flex-wrap gap-2 mt-1">
           {!READY.includes(item.status) && (
-            <button type="button" onClick={onSnap} className="min-h-14 px-4 rounded-full bg-primary text-white t-base font-bold inline-flex items-center gap-2">
+            <button type="button" onClick={onSnap}
+              className={`min-h-14 px-4 rounded-full t-base font-bold inline-flex items-center gap-2 transition-colors duration-150
+                ${next ? 'bg-primary text-white hover:bg-night' : 'border-2 border-primary text-primary hover:bg-primary-soft'}`}>
               <Camera className="w-5 h-5" aria-hidden />{t('checkPhoto')}
             </button>
           )}
           {item.status === 'unchecked' && (
-            <button type="button" onClick={onMissing} className="min-h-14 px-4 rounded-full border border-line t-base font-bold">{t('dontHave')}</button>
+            <button type="button" onClick={onMissing} className="min-h-14 px-4 rounded-full text-muted underline underline-offset-4 t-base hover:text-ink">{t('dontHave')}</button>
           )}
           {bad && item.get_service && (
-            <button type="button" onClick={onHowTo} className="min-h-14 px-4 rounded-full border border-danger text-danger t-base font-bold">{t('howToGet')}</button>
+            <button type="button" onClick={onHowTo} className="min-h-14 px-4 rounded-full bg-danger text-white t-base font-bold inline-flex items-center gap-2">
+              <MapPin className="w-5 h-5" aria-hidden />{t('howToGet')}
+            </button>
           )}
         </div>
       </div>
@@ -130,15 +183,18 @@ function FeeCard({ caseValue, serviceId }: { caseValue: Case; serviceId: string 
   if (!fee) return null
   const row = fee.rows[0]
   return (
-    <Card className="flex items-center justify-between gap-3">
-      <div>
-        <p className="t-sm text-muted">{t('fee')} {row && <>({t((row.speed as 'normal' | 'urgent' | 'executive') ?? 'normal')}{fee.rows.length === 1 && row.variant ? ` · ${row.variant}` : ''})</>}</p>
+    <Card className="flex items-center justify-between gap-3 bg-accent-soft border-transparent">
+      <div className="flex items-center gap-3">
+        <span className="w-12 h-12 rounded-full bg-surface text-warn grid place-items-center shrink-0"><Banknote className="w-6 h-6" aria-hidden /></span>
+        <div>
+        <p className="t-sm">{t('fee')} {row && <>({t((row.speed as 'normal' | 'urgent' | 'executive') ?? 'normal')}{fee.rows.length === 1 && row.variant ? ` · ${row.variant}` : ''})</>}</p>
         {row
           ? <p className="t-2xl font-bold num">{row.amount === 0 ? t('free0') : formatRs(row.amount)}</p>
           : <p className="t-lg font-bold">{pick(fee, 'note') || t('feeVaries')}</p>}
-        {row && row.days > 0 && <p className="t-sm text-muted"><span className="num">{row.days}</span> {t('days')}</p>}
+        {row && row.days > 0 && <p className="t-sm"><span className="num">{row.days}</span> {t('days')}</p>}
+        </div>
       </div>
-      <p className="t-sm text-muted text-end">{t('payAtOffice')}</p>
+      <p className="t-sm text-end">{t('payAtOffice')}</p>
     </Card>
   )
 }
@@ -159,8 +215,10 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
   const byCity = async (city: string) => setUrl((await api.office(serviceId, null, city)).maps_url)
 
   return (
-    <Card className="flex flex-col gap-2">
-      <p className="t-lg font-bold inline-flex items-center gap-2"><MapPin className="w-5 h-5 text-primary" aria-hidden />{t('nearestOffice')}</p>
+    <Card className="flex gap-4 items-start">
+      <MapDoodle />
+      <div className="flex-1 min-w-0 flex flex-col gap-2">
+      <p className="t-lg font-bold">{t('nearestOffice')}</p>
       {url ? (
         <a href={url} target="_blank" rel="noreferrer" className="self-start min-h-11 px-4 rounded-full bg-primary text-white t-base font-bold inline-flex items-center gap-2">
           <Navigation className="w-5 h-5" aria-hidden />{t('directions')}
@@ -183,7 +241,20 @@ function OfficeCard({ serviceId }: { serviceId: string }) {
           </div>
         </div>
       )}
+      </div>
     </Card>
+  )
+}
+
+/** Decorative street-map doodle with a pin (no real map, no API key). */
+function MapDoodle() {
+  return (
+    <svg viewBox="0 0 64 64" className="w-16 h-16 shrink-0 rounded-[var(--radius-md)] bg-primary-soft" aria-hidden>
+      <path d="M0 22h64M0 44h64M20 0v64M44 0v64" stroke="#fff" strokeWidth="5" />
+      <path d="M0 8l64 50" stroke="#fff" strokeWidth="3" />
+      <path d="M32 14c-6 0-10 4.5-10 10 0 7.5 10 18 10 18s10-10.5 10-18c0-5.5-4-10-10-10z" fill="var(--color-danger)" />
+      <circle cx="32" cy="24" r="3.6" fill="#fff" />
+    </svg>
   )
 }
 
@@ -306,8 +377,8 @@ function MissingSheet({ item, onClose }: { item: Item; onClose: () => void }) {
   )
 }
 
-function ActionButton({ children, icon, onClick, href }: { children: React.ReactNode; icon: React.ReactNode; onClick?: () => void; href?: string }) {
-  const cls = 'min-h-11 px-4 rounded-full border border-line bg-surface t-base font-bold inline-flex items-center gap-2'
+function ActionButton({ children, icon, onClick, href, primary }: { children: React.ReactNode; icon: React.ReactNode; onClick?: () => void; href?: string; primary?: boolean }) {
+  const cls = `min-h-12 px-4 rounded-full t-base font-bold inline-flex items-center gap-2 ${primary ? 'bg-primary text-white hover:bg-night' : 'border border-line bg-surface hover:border-primary'}`
   return href
     ? <a href={href} target="_blank" rel="noreferrer" className={cls}>{icon}{children}</a>
     : <button type="button" onClick={onClick} className={cls}>{icon}{children}</button>
