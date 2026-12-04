@@ -316,7 +316,7 @@ export default function Home() {
           )}
           {phase === 'thinking' && (
             <div className="fade-up self-start flex items-center gap-2">
-              <Avatar mood="thinking" size={36} className="shrink-0" />
+              <Avatar mood="thinking" size={24} className="shrink-0" />
               <span className="rounded-[var(--radius-lg)] rounded-ss-[6px] bg-surface border border-line shadow-[var(--shadow-card)] px-4 min-h-11 inline-flex items-center gap-3 t-sm text-muted">
                 <span className="dots text-primary" aria-hidden><span /> <span /> <span /></span>{t('thinking')}
               </span>
@@ -522,8 +522,8 @@ function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
     )
   }
   return (
-    <div className="fade-up self-start max-w-[92%] flex gap-2 items-end">
-      <Avatar mood="idle" size={36} className="shrink-0 mb-1 avatar-still" />
+    <div className="fade-up self-start max-w-[97%] flex gap-1 items-end">
+      <Avatar mood="idle" size={24} className="shrink-0 mb-0.5 avatar-still" />
       <div className="min-w-0 rounded-[var(--radius-lg)] rounded-es-[6px] bg-surface border border-line shadow-[var(--shadow-card)] overflow-hidden">
         <p lang={scriptOf(entry.text).lang} className="px-4 py-2 t-base"><Text text={entry.text} /></p>
         <div className="px-3 py-1.5 bg-bg/70 border-t border-line flex flex-col gap-1">
