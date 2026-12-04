@@ -329,7 +329,7 @@ export default function Home() {
             <div className="flex items-center gap-4 px-1">
               {speakButton('md')}
               <div className="flex-1 min-w-0" aria-live="polite">
-                <p className="t-lg font-bold">{t(statusKey)}</p>
+                <p className="t-lg font-bold truncate">{t(statusKey)}</p>
                 <p className="t-sm text-on-night-muted truncate">
                   {phase === 'listening' ? t('tapToStop') : phase === 'speaking' ? t('tapToInterrupt') : phase === 'idle' ? t('tapToTalk') : '\u00a0'}
                 </p>
@@ -489,7 +489,7 @@ function Bubble({ entry, latest }: { entry: Entry; latest: boolean }) {
   if (entry.role === 'user') {
     return (
       <p lang={scriptOf(entry.text).lang} className="fade-up self-end flex flex-col gap-2 max-w-[85%] rounded-[var(--radius-lg)] rounded-ee-[6px] bg-pink text-ink px-4 py-2 t-base shadow-[0_4px_14px_rgb(184_50_111/.18)]">
-        {entry.image && <img src={entry.image} alt="" className="w-44 max-h-40 object-cover rounded-[var(--radius-md)] border-2 border-surface" />}
+        {entry.image && <img src={entry.image} alt="" className="w-44 h-28 object-cover rounded-[var(--radius-md)] border-2 border-surface" />}
         <Text text={entry.text} />
       </p>
     )
