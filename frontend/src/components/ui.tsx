@@ -57,7 +57,7 @@ export function StatusBadge({ status, checking }: { status: Status; checking?: b
 
 export function Badge({ cls, icon, children }: { cls: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 t-sm font-bold whitespace-nowrap ${cls}`}>
+    <span className={`pill inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 t-sm font-bold whitespace-nowrap ${cls}`}>
       {icon}
       {children}
     </span>

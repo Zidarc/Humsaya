@@ -264,7 +264,7 @@ export default function Home() {
                   <h1 className="t-3xl font-bold max-w-[16ch] lg:max-w-[18ch]">
                     {t('headline')} <span className="mark">{t('headlineMark')}</span>
                   </h1>
-                  <p className="t-base rounded-full bg-night-2 px-4 py-1 inline-flex items-center gap-2">
+                  <p className="pill t-base rounded-full bg-night-2 px-4 py-1 inline-flex items-center gap-2">
                     <CheckCircle2 className="w-5 h-5 text-accent-bright shrink-0" aria-hidden />{t('free')}
                   </p>
                   <div className="py-4 lg:ps-6">{speakButton('lg')}</div>
@@ -410,9 +410,9 @@ function ExamplePreview() {
       <div className="relative rounded-[var(--radius-lg)] bg-bg p-5 flex flex-col gap-3 shadow-[0_20px_50px_rgb(0_0_0/.35)]">
         <div className="flex items-center justify-between gap-2">
           <p className="t-lg font-bold">{t('exampleTitle')}</p>
-          <span className="eyebrow rounded-full bg-accent-soft text-warn px-3">{t('example')}</span>
+          <span className="eyebrow rounded-full bg-accent-soft text-warn px-3 [&:lang(ur)]:bg-transparent [&:lang(ur)]:px-0">{t('example')}</span>
         </div>
-        <p className="t-sm font-bold rounded-full bg-primary-soft text-primary px-3 self-start">
+        <p className="t-sm font-bold rounded-full bg-primary-soft text-primary px-3 self-start [&:lang(ur)]:bg-transparent [&:lang(ur)]:px-0">
           <span className="num">3</span> {t('ready')} · <span className="num">1</span> {t('toGetFirst')}
         </p>
         <ul className="flex flex-col gap-2">

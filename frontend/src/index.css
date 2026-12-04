@@ -110,6 +110,11 @@ body { margin: 0; min-height: 100dvh; }
   .pulse-ring, .pulse-dot, .spin, .fade-up, .avatar *, .ring-value { animation: none !important; transition: none !important; }
 }
 
+/* Nastaliq rises and drops far beyond Latin letters, so a small box around Urdu words never sits right.
+   On the Urdu page, labels (.pill) drop the box and keep icon + colour; buttons keep theirs. */
+.pill:lang(ur) { background: none; padding-inline: 0; }
+.on-night .pill:lang(ur) { color: var(--color-on-night); }
+
 /* Smudge: soft blurred colour blobs behind light pages (see components/Smudge.tsx) */
 .smudge { position: absolute; border-radius: 9999px; filter: blur(72px); }
 

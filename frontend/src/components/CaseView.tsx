@@ -142,7 +142,7 @@ function ProgressRing({ value, total }: { value: number; total: number }) {
 }
 
 function Chip({ icon, cls, children }: { icon: React.ReactNode; cls: string; children: React.ReactNode }) {
-  return <span className={`inline-flex items-center gap-1 rounded-full px-3 t-sm font-bold ${cls}`}>{icon}{children}</span>
+  return <span className={`pill inline-flex items-center gap-1 rounded-full px-3 t-sm font-bold ${cls}`}>{icon}{children}</span>
 }
 
 const STRIPE: Record<Status, string> = {
@@ -160,7 +160,7 @@ function ChecklistItem({ item, next, onSnap, onMissing, onHowTo }: { item: Item;
       <div className="flex-1 min-w-0 flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <p className="t-base font-bold">{pick(item, 'name')}</p>
-          {next ? <span className="eyebrow rounded-full bg-night text-pink px-2">{t('nextStep')}</span>
+          {next ? <span className="pill eyebrow rounded-full bg-night text-pink px-2 [&:lang(ur)]:text-pink-deep">{t('nextStep')}</span>
             : item.status !== 'unchecked' && <StatusBadge status={item.status} />}
         </div>
         <p className="t-sm text-muted">{item.optional && <>{t('optional')} · </>}{pick(item, 'why')}</p>
@@ -281,7 +281,7 @@ function PlaceRow({ place: p }: { place: Place }) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p lang={scriptLang(p.name)} className="t-base font-bold"><bdi>{p.name}</bdi></p>
         {p.open_now !== null && (
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 t-sm font-bold ${p.open_now ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'}`}>
+          <span className={`pill inline-flex items-center gap-1 rounded-full px-2 t-sm font-bold ${p.open_now ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'}`}>
             <Clock className="w-3.5 h-3.5" aria-hidden />{p.open_now ? t('openNow') : t('closedNow')}
           </span>
         )}
