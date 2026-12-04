@@ -110,6 +110,9 @@ body { margin: 0; min-height: 100dvh; }
   .pulse-ring, .pulse-dot, .spin, .fade-up, .avatar *, .ring-value { animation: none !important; transition: none !important; }
 }
 
+/* Smudge: soft blurred colour blobs behind light pages (see components/Smudge.tsx) */
+.smudge { position: absolute; border-radius: 9999px; filter: blur(72px); }
+
 /* Custom scrollbar: slim, rounded, primary thumb that turns pink on hover */
 @supports not selector(::-webkit-scrollbar) {  /* Firefox; Chrome would drop the styled thumb below if these were set */
   * { scrollbar-width: thin; scrollbar-color: rgb(15 92 77 / .45) transparent; }

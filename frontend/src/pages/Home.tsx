@@ -7,6 +7,7 @@ import { api, ApiError, type Case, type Details, type FactCheck, type ServiceBri
 import { blobToBase64, listen, speak, stopSpeaking, type Listening } from '../audio'
 import { Avatar, type Mood } from '../components/Avatar'
 import { CaseView, shrink } from '../components/CaseView'
+import { Smudge } from '../components/Smudge'
 import { FactCheckBadge, Notice, SourceLine, TopBar } from '../components/ui'
 import { formatDate, formatRs, useLang, type Key } from '../i18n'
 
@@ -18,6 +19,13 @@ const DOC_NAME: Record<string, [string, string]> = {
   passport: ['پاسپورٹ', 'a passport'], fee_receipt: ['فیس کی رسید', 'a fee receipt'], utility_bill: ['بجلی یا گیس کا بل', 'a utility bill'],
   certificate: ['سرٹیفکیٹ', 'a certificate'], photo: ['تصویر', 'a photo'], other: ['کوئی کاغذ', 'a document'],
 }
+/** Server error code -> what we tell the user. Anything unknown is "try again". */
+const ERROR_KEYS: Record<string, Key> = {
+  offline: 'offline', ai_not_configured: 'aiOff', rate_limited: 'rateLimited', image_too_big: 'imageTooBig',
+  not_an_image: 'notImage', audio_too_long: 'didntCatch', bad_audio: 'didntCatch',
+}
+const errorKey = (code: string): Key => ERROR_KEYS[code] ?? 'aiError'
+
 const RESULT: Partial<Record<Status, Key>> = { have: 'resHave', expired_ok: 'resExpiredOk', expired: 'resExpired', wrong_type: 'resWrong' }
 type Pending = { audio?: string; messages: Entry[] }
 
@@ -81,7 +89,7 @@ export default function Home() {
       setPhase(ph => (ph === 'speaking' ? 'idle' : ph))
     } catch (e) {
       const code = e instanceof ApiError ? e.code : ''
-      const key: Key = code === 'offline' ? 'offline' : code === 'ai_not_configured' ? 'aiOff' : code === 'rate_limited' ? 'rateLimited' : 'aiError'
+      const key = errorKey(code)
       setError({ key, retry: p })
       setPhase('idle')
     } finally {
@@ -151,7 +159,7 @@ export default function Home() {
       await speak(text, lang)
       setPhase(ph => (ph === 'speaking' ? 'idle' : ph))
     } catch (e) {
-      setError({ key: e instanceof ApiError && e.code === 'offline' ? 'offline' : 'aiError' })
+      setError({ key: errorKey(e instanceof ApiError ? e.code : '') })
       setPhase('idle')
     }
   }
@@ -239,7 +247,8 @@ export default function Home() {
 
   if (!started) {
     return (
-      <div className="min-h-dvh flex flex-col">
+      <div className="relative isolate min-h-dvh flex flex-col">
+        <Smudge />
         <TopBar />
         <main className="flex-1 w-full flex flex-col gap-12 lg:gap-16 pb-12">
           {/* Hero: night surface, jaali dots, one marigold action */}
@@ -303,7 +312,8 @@ export default function Home() {
   const lastAgent = entries.map(e => e.role).lastIndexOf('agent')
 
   return (
-    <div className="min-h-dvh flex flex-col">
+    <div className="relative isolate min-h-dvh flex flex-col">
+        <Smudge />
       <TopBar back="/" mood={mood} />
       <main className={`flex-1 w-full max-w-[1200px] mx-auto px-4 lg:px-8 grid grid-cols-1 gap-6 lg:gap-10 ${caseValue ? 'lg:grid-cols-2' : 'max-w-[760px]'}`}>
         <section className="flex flex-col gap-4 pt-2" aria-label={t('speak')}>

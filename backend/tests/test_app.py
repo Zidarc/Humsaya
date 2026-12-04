@@ -362,3 +362,9 @@ def test_office_lists_nearest_places_and_survives_places_failure(api, monkeypatc
     monkeypatch.setattr(agent, "google_session", lambda: (_ for _ in ()).throw(RuntimeError("no creds")))
     r = api.get("/api/office", params={"service_id": "cnic_renewal", "city": "Lahore"}).json()
     assert r["places"] == [] and "Lahore" in r["maps_url"]
+
+
+def test_unknown_pages_and_apis_get_404_and_bad_input_gets_400(api):
+    assert api.get("/api/nope").json()["detail"]["error"] == "not_found"
+    assert api.get("/no-such-page").status_code == 404 and api.get("/sources").status_code != 404
+    assert api.post("/api/ask", json={"lang": "xx"}).json() == {"error": "bad_request"}

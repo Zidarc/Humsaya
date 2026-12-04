@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, ExternalLink, Languages, Loader2, ShieldCheck, XCircle } from 'lucide-react'
 import { Avatar, type Mood } from './Avatar'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { FactCheck, Source, Status } from '../api'
 import { formatDate, useLang, type Key } from '../i18n'
 
@@ -111,3 +111,18 @@ export function Notice({ tone, children, action }: { tone: 'warn' | 'danger' | '
     </div>
   )
 }
+
+
+/** A banner while the phone has no internet, so a failed answer isn't a mystery. */
+export function OfflineBanner() {
+  const { t } = useLang()
+  const [offline, setOffline] = useState(!navigator.onLine)
+  useEffect(() => {
+    const on = () => setOffline(false), off = () => setOffline(true)
+    addEventListener('online', on); addEventListener('offline', off)
+    return () => { removeEventListener('online', on); removeEventListener('offline', off) }
+  }, [])
+  if (!offline) return null
+  return <p role="status" className="sticky top-0 z-30 bg-danger text-white text-center t-sm font-bold px-4 py-2">{t('offlineBanner')}</p>
+}
+

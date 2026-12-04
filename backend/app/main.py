@@ -4,6 +4,7 @@ import binascii
 import hmac
 import logging
 import os
+import re
 import secrets
 import time
 from collections import Counter, defaultdict, deque
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -51,6 +53,17 @@ async def limit_ai_calls(request: Request, call_next):
 @app.exception_handler(agent.AINotConfigured)
 async def _no_ai(_, exc):
     return JSONResponse({"error": "ai_not_configured", "detail": str(exc)}, status_code=503)
+
+
+@app.exception_handler(RequestValidationError)
+async def _bad_request(_, exc):  # one error code the UI understands, not a list of pydantic messages
+    return JSONResponse({"error": "bad_request"}, status_code=400)
+
+
+@app.exception_handler(Exception)
+async def _server_error(request: Request, exc: Exception):  # never leak a stack trace to the user
+    log.exception("Unhandled error on %s", request.url.path)
+    return JSONResponse({"error": "server_error"}, status_code=500)
 
 
 def _ai_call(fn, *args):
@@ -286,11 +299,12 @@ def admin_summary(x_admin_password: str = Header(default="")):
 @app.get("/{path:path}", include_in_schema=False)
 def web(path: str):
     if path.startswith("api/"):
-        raise HTTPException(404)
+        raise HTTPException(404, {"error": "not_found"})
     file = (WEB_DIST / path).resolve()
     if path and file.is_file() and WEB_DIST.resolve() in file.parents:
         return FileResponse(file)
     index = WEB_DIST / "index.html"
-    if index.is_file():
-        return FileResponse(index)
+    if index.is_file():  # the web app draws its own 404 page; the status tells crawlers too
+        known = path.strip("/") in ("", "admin", "sources") or re.fullmatch(r"case/[\w-]+", path.strip("/"))
+        return FileResponse(index, status_code=200 if known else 404)
     return JSONResponse({"detail": "Frontend not built. Run `npm run build` in frontend/."}, status_code=404)
