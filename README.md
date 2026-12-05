@@ -8,7 +8,9 @@ Built for the **DevFest Pakistan 2026 Buildathon: "Agents of Change"**.
 
 > Humsaya is an independent project, **not a government service**. Information comes from official government websites, with links. Always confirm at the office.
 
-**Live demo:** <https://humsaya-680801698713.asia-south1.run.app>
+**Live demo:** <https://humsaya.onrender.com> (free hosting: the first visit after 15 idle minutes takes about a minute to wake up)
+
+> The link in our Buildathon submission (`humsaya-680801698713.asia-south1.run.app`) ran on the event's Google Cloud credits and went offline when they ended on 5 Dec 2026. The app above is the same code.
 
 | Ask by voice (Urdu) | Hamna answers and reads it aloud | Your checklist |
 |---|---|---|
@@ -68,7 +70,7 @@ The conversation agent is fast and short-spoken; the fact-checker is slow and ca
 | Backend | Python 3.13, FastAPI, Pydantic |
 | Database | Firestore (cases, masked conversation logs); in-memory when run locally |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Atkinson Hyperlegible + Noto Nastaliq Urdu |
-| Hosting | Google Cloud Run (one container: web app + API) |
+| Hosting | One Docker container (web app + API): Render free tier now; Google Cloud Run during the Buildathon |
 
 ## Run it locally
 Needs Python 3.13+, Node 22+ and a Gemini API key (<https://aistudio.google.com/apikey>) or a Google Cloud project with Vertex AI.
@@ -92,7 +94,10 @@ Tests: `cd backend; .venv\Scripts\python -m pytest` (52 tests, no API key needed
 
 Agent test set: 30 real questions (Urdu, Roman Urdu, English) in `backend/eval/questions.json`. Score the live agent with `cd backend; .venv\Scripts\python -m eval.run_eval` (needs the API key).
 
-## Deploy to Cloud Run
+## Deploy to Render (free)
+New → Web Service → Public Git Repository `https://github.com/Zidarc/Humsaya` → Language **Docker** → Instance type **Free**. Add the environment variables `GEMINI_API_KEY` and `ADMIN_PASSWORD`. Without Vertex AI, read-aloud uses the browser's voice, "nearest offices" is a Google Maps link, and cases are kept in memory (they reset when the app restarts).
+
+## Deploy to Cloud Run (full features)
 ```powershell
 gcloud run deploy humsaya --source . --region asia-south1 --allow-unauthenticated --max-instances 3 `
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=<project-id>,GOOGLE_CLOUD_LOCATION=global,USE_FIRESTORE=1 `
